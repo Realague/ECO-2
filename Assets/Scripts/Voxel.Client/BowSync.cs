@@ -39,6 +39,9 @@ namespace Voxel.Client
         public const float ArrowDamage = 10f;
         public const float HeadMultiplier = 2f;
 
+        // With Hunting's Headshot, an arrow in the head deals this much more.
+        public const float HeadshotMultiplier = 3f;
+
         // The server waits this long after an arrow should have landed for the shooter's verdict.
         private const float VerdictSeconds = 10f;
 
@@ -53,6 +56,8 @@ namespace Voxel.Client
         [SerializeField] private EcosystemSync ecosystemSync;
         [SerializeField] private WorldSync worldSync;
         [SerializeField] private ClaimSync claimSync;
+        [SerializeField] private SkillSync skillSync;
+        [SerializeField] private HungerSync hungerSync;
         [SerializeField] private Material shaftMaterial;
         [SerializeField] private Material headMaterial;
         [SerializeField] private Material fletchingMaterial;
@@ -103,12 +108,41 @@ namespace Voxel.Client
         // The shooter's machine: where each of its arrows was seen to hit an animal, until the
         // server says what damage it dealt.
         private readonly Dictionary<int, Vector3> hitPoints = new Dictionary<int, Vector3>();
+        // The animal each of them hit, and the last one the server said was hit (Hunting's tracker).
+        private readonly Dictionary<int, int> hitAnimals = new Dictionary<int, int>();
         private float drawStart = -1f;
         private int nextShot = 1;
         private bool running;
 
         // How far the bow is drawn, from 0 to 1, or -1 when it is not being drawn (for the HUD).
-        public float DrawPower => drawStart < 0f ? -1f : Mathf.Clamp01((Time.time - drawStart) / FullDrawSeconds);
+        public float DrawPower => drawStart < 0f ? -1f : Mathf.Clamp01((Time.time - drawStart) / DrawSeconds);
+
+        // How long a full draw takes the local player: shorter with Hunting's draw speed.
+        public float DrawSeconds => skillSync != null
+            ? FullDrawSeconds * (float)SkillBonuses.Factor(skillSync.LocalBonus(SkillBonusKind.TimePercent, ShotContext))
+            : FullDrawSeconds;
+
+        // The last animal one of the local player's arrows was said to wound, and when (Time.time).
+        public int LastHitAnimal { get; private set; }
+        public float LastHitTime { get; private set; } = float.NegativeInfinity;
+
+        private static readonly string ShotContext = SkillContext.Of(SkillContext.Hunt, SkillContext.Shoot);
+
+        private ArrowPreview.AnimalStop stopAtAnimal;
+
+        // Where a segment of a drawn flight first hits an animal this machine shows.
+        private bool StopAtAnimal(Vector3 a, Vector3 b, out Vector3 point)
+        {
+            point = b;
+            if (!ecosystemSync.TryHitArrow(a, b, out _, out _, out float distance, out _)) return false;
+
+            point = a + (b - a).normalized * distance;
+            return true;
+        }
+
+        // How much more an arrow in the head deals for this shooter.
+        private float HeadMultiplierOf(ulong clientId) =>
+            skillSync != null && skillSync.Has(clientId, SkillBonusKind.Interaction, SkillInteractions.Headshot) ? HeadshotMultiplier : HeadMultiplier;
 
         private bool IsServer => store != null;
 
@@ -300,7 +334,12 @@ namespace Voxel.Client
             Camera eye = Camera.main;
             if (preview != null)
             {
-                if (drawStart >= 0f && world != null && eye != null) preview.Show(world, eye.transform, DrawPower);
+                if (drawStart >= 0f && world != null && eye != null)
+                {
+                    // Hunting's Aim: the drawn flight ends on the animal it would hit.
+                    bool aims = skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, SkillInteractions.Aim);
+                    preview.Show(world, eye.transform, DrawPower, aims ? stopAtAnimal ??= StopAtAnimal : null);
+                }
                 else preview.Hide();
                 preview.Render();
             }
@@ -334,8 +373,14 @@ namespace Voxel.Client
                 if (flight.Mine && ecosystemSync.TryHitArrow(flight.Last, position, out int animalId, out bool inHead, out _, out Vector3 feet))
                 {
                     // A refused hit leaves its point behind: forget them all past a few dozen.
-                    if (hitPoints.Count > 32) hitPoints.Clear();
+                    if (hitPoints.Count > 32)
+                    {
+                        hitPoints.Clear();
+                        hitAnimals.Clear();
+                    }
+
                     hitPoints[flight.Shot] = position;
+                    hitAnimals[flight.Shot] = animalId;
                     SendLanded(flight.Shot, animalId, inHead, Mathf.FloorToInt(feet.x), Mathf.FloorToInt(feet.z));
                     flights.RemoveAt(i);
                     continue;
@@ -390,6 +435,13 @@ namespace Voxel.Client
             if (inventorySync.IsStarving(clientId)) return;
             if (!inventorySync.TryConsumePlaced(clientId, Items.Arrow)) return;
 
+            // A shot takes effort, less with Hunting's calorie cost; its calories teach the skill (the
+            // first one unlocks it).
+            float calories = HungerRules.PerShot(power);
+            float burnt = skillSync != null ? calories * (float)SkillBonuses.Factor(skillSync.Bonus(clientId, SkillBonusKind.CaloriePercent, ShotContext)) : calories;
+            if (hungerSync != null) hungerSync.BurnEffort(clientId, burnt);
+            if (skillSync != null) skillSync.Practise(clientId, ShotContext, calories, Items.Bow);
+
             World world = worldSync.World;
             var flight = new PendingShot { Velocity = ArrowFlight.VelocityOf(direction.ToNumerics(), power), Power = power };
             flight.Stopped = ArrowFlight.Trace(world, origin.ToNumerics(), flight.Velocity, out flight.Landing, out flight.Time, out VoxelHit stoppedBy, flight.Path);
@@ -425,7 +477,12 @@ namespace Voxel.Client
             if (!pending.TryGetValue((clientId, shot), out PendingShot flight)) return;
 
             pending.Remove((clientId, shot));
-            float damage = ArrowDamage * ArrowFlight.ClampPower(flight.Power) * (inHead ? HeadMultiplier : 1f);
+            float damage = ArrowDamage * ArrowFlight.ClampPower(flight.Power) * (inHead ? HeadMultiplierOf(clientId) : 1f);
+            if (skillSync != null && animalId != 0)
+            {
+                string context = SkillContext.Of(SkillContext.Hunt, ecosystemSync.AnimalNameOf(animalId));
+                damage *= 1f + (float)skillSync.Bonus(clientId, SkillBonusKind.DamagePercent, context) / 100f;
+            }
             if (animalId != 0 && ecosystemSync.TryWoundAnimal(clientId, animalId, flight.Path, damage, shownX, shownZ, out bool killed))
             {
                 SendHit(clientId, shot, damage, inHead, killed);
@@ -464,6 +521,13 @@ namespace Voxel.Client
         // The shooter's machine: the damage shows where its arrow was seen to hit.
         private void ShowHit(int shot, float damage, bool head, bool killed)
         {
+            if (hitAnimals.TryGetValue(shot, out int animal))
+            {
+                hitAnimals.Remove(shot);
+                LastHitAnimal = animal;
+                LastHitTime = Time.time;
+            }
+
             if (!hitPoints.TryGetValue(shot, out Vector3 point)) return;
 
             hitPoints.Remove(shot);

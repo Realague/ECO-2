@@ -248,6 +248,7 @@ namespace Voxel.Client
                 landMessage.text = "";
             }
 
+            speciesPanel.SetAnimalsShown(ecosystemSync.ScoutsLocally);
             if (Time.unscaledTime >= nextCensus)
             {
                 nextCensus = Time.unscaledTime + CensusInterval;

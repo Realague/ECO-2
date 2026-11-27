@@ -1,0 +1,538 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158e2fc7b558d24ead26d0bb5d206d2, type: 3}
+  m_Name: Hunting
+  m_EditorClassIdentifier: Voxel.Client::Voxel.Client.SkillAsset
+  id: hunting
+  displayName: Hunting
+  description: Hunting animals with the bow, and carrying back what they give. Every calorie spent drawing the bow teaches you.
+  icon: {fileID: 2800000, guid: e6bb91f992e09694eb8d4b1cbf0e3d6d, type: 3}
+  prerequisites: []
+  unlocks:
+  - context: hunt
+    tool: 6
+  xpContexts:
+  - hunt
+  pointsPerTier: 8
+  tiers:
+  - name: Small game and first arrows
+    description: Rabbits and hares, mostly missed. You learn to hold the bow steady and not to scare off everything around you.
+    xpQuota: 100
+    upgrades:
+    - id: calories
+      name: Calorie cost
+      icon: {fileID: 2800000, guid: e6bb91f992e09694eb8d4b1cbf0e3d6d, type: 3}
+      tags:
+      - hunting
+      description: 'Each shot with the bow burns fewer calories: 5 % fewer a step. You learn as much.'
+      technicalDescription: "CaloriePercent on hunt: calories \xD7 (1 - %); experience counts them before."
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+    - id: carcassWeight
+      name: Carcass weight
+      icon: {fileID: 2800000, guid: e89eb0645f0e42049afc5bedc008e667, type: 3}
+      tags:
+      - hunting
+      description: 'The carcasses you carry weigh less: 5 % lighter a step.'
+      technicalDescription: "WeightPercent on carcass: every carcass's weight \xD7 (1 - %)."
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+    - id: drawSpeed
+      name: Draw speed
+      icon: {fileID: 2800000, guid: 9ce2cafc3ad4c6e4e88c4fbf8127f975, type: 3}
+      tags:
+      - hunting
+      description: 'Your bow is fully drawn sooner: 5 % faster a step.'
+      technicalDescription: "TimePercent on hunt: the full draw (0.8 s) \xD7 (1 - %)."
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+    - id: damage
+      name: Arrow damage
+      icon: {fileID: 2800000, guid: 42272f27406d25140a5feb52bae475b3, type: 3}
+      tags:
+      - hunting
+      description: 'Your arrows deal more damage: 5 % more a step.'
+      technicalDescription: "DamagePercent on hunt: damage \xD7 (1 + %)."
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+  - name: Tracks and wind
+    description: You read the tracks, come in against the wind, and your arrow goes where you look.
+    xpQuota: 250
+    upgrades:
+    - id: calories2
+      name: Calorie cost II
+      icon: {fileID: 2800000, guid: e6bb91f992e09694eb8d4b1cbf0e3d6d, type: 3}
+      tags:
+      - hunting
+      description: Each shot with the bow burns 32 %, then 40 % fewer calories.
+      technicalDescription: CaloriePercent on hunt, in place of Calorie cost.
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - calories
+      replaces: calories
+      hidden: 0
+    - id: carcassWeight2
+      name: Carcass weight II
+      icon: {fileID: 2800000, guid: e89eb0645f0e42049afc5bedc008e667, type: 3}
+      tags:
+      - hunting
+      description: The carcasses you carry weigh 32 %, then 40 % less.
+      technicalDescription: WeightPercent on carcass, in place of Carcass weight.
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - carcassWeight
+      replaces: carcassWeight
+      hidden: 0
+    - id: drawSpeed2
+      name: Draw speed II
+      icon: {fileID: 2800000, guid: 9ce2cafc3ad4c6e4e88c4fbf8127f975, type: 3}
+      tags:
+      - hunting
+      description: Your bow is fully drawn 32 %, then 40 % sooner.
+      technicalDescription: TimePercent on hunt, in place of Draw speed.
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - drawSpeed
+      replaces: drawSpeed
+      hidden: 0
+    - id: damage2
+      name: Arrow damage II
+      icon: {fileID: 2800000, guid: 42272f27406d25140a5feb52bae475b3, type: 3}
+      tags:
+      - hunting
+      description: Your arrows deal 32 %, then 40 % more damage.
+      technicalDescription: DamagePercent on hunt, in place of Arrow damage.
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - damage
+      replaces: damage
+      hidden: 0
+  - name: The hunter's eye
+    description: 'Head or heart: you choose your shot, and the animals no longer hear you coming.'
+    xpQuota: 500
+    upgrades:
+    - id: marksman
+      name: Marksman
+      icon: {fileID: 2800000, guid: 9ce2cafc3ad4c6e4e88c4fbf8127f975, type: 3}
+      tags:
+      - hunting
+      description: 'Your way of shooting: one of two, as you choose.'
+      technicalDescription: Interactions hunting.headshot or hunting.aim.
+      cost: 2
+      steps: []
+      choices:
+      - id: headshot
+        name: Headshot
+        icon: {fileID: 2800000, guid: 9ce2cafc3ad4c6e4e88c4fbf8127f975, type: 3}
+        description: An arrow in the head deals three times its damage instead of twice.
+        bonuses:
+        - kind: 7
+          context: hunting.headshot
+          value: 0
+          formula: 
+      - id: aim
+        name: Aim
+        icon: {fileID: 2800000, guid: e6bb91f992e09694eb8d4b1cbf0e3d6d, type: 3}
+        description: While you draw, the arrow's flight shown ends on the animal it would hit.
+        bonuses:
+        - kind: 7
+          context: hunting.aim
+          value: 0
+          formula: 
+      maxChoices: 1
+      requires: []
+      replaces: 
+      hidden: 0
+    - id: trapper
+      name: Trapper
+      icon: {fileID: 2800000, guid: 1bdc51796e782514dba13be95d3b3522, type: 3}
+      tags:
+      - hunting
+      description: Not available yet.
+      technicalDescription: 'To come: traps.'
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses: []
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 1
+    - id: stealth
+      name: Stealth
+      icon: {fileID: 2800000, guid: 2555c89383c7d514dbcc0af1f64e12b3, type: 3}
+      tags:
+      - hunting
+      description: Animals run off from you only once you come within 3 blocks, instead of 6.
+      technicalDescription: 'Interaction hunting.stealth: the scare radius 3 in place of 6.'
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: hunting.stealth
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+  - name: Master of the hunt
+    description: Every draw is sure, and every carcass comes home.
+    xpQuota: 1000
+    upgrades:
+    - id: calories3
+      name: Calorie cost III
+      icon: {fileID: 2800000, guid: e6bb91f992e09694eb8d4b1cbf0e3d6d, type: 3}
+      tags:
+      - hunting
+      description: Each shot with the bow burns half the calories.
+      technicalDescription: CaloriePercent on hunt, in place of Calorie cost II.
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: hunt
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - calories2
+      replaces: calories2
+      hidden: 0
+    - id: carcassWeight3
+      name: Carcass weight III
+      icon: {fileID: 2800000, guid: e89eb0645f0e42049afc5bedc008e667, type: 3}
+      tags:
+      - hunting
+      description: The carcasses you carry weigh half as much.
+      technicalDescription: WeightPercent on carcass, in place of Carcass weight II.
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: carcass
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - carcassWeight2
+      replaces: carcassWeight2
+      hidden: 0
+    - id: drawSpeed3
+      name: Draw speed III
+      icon: {fileID: 2800000, guid: 9ce2cafc3ad4c6e4e88c4fbf8127f975, type: 3}
+      tags:
+      - hunting
+      description: Your bow is fully drawn in half the time.
+      technicalDescription: TimePercent on hunt, in place of Draw speed II.
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: hunt
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - drawSpeed2
+      replaces: drawSpeed2
+      hidden: 0
+    - id: damage3
+      name: Arrow damage III
+      icon: {fileID: 2800000, guid: 42272f27406d25140a5feb52bae475b3, type: 3}
+      tags:
+      - hunting
+      description: Your arrows deal half as much damage again.
+      technicalDescription: DamagePercent on hunt, in place of Arrow damage II.
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 9
+          context: hunt
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - damage2
+      replaces: damage2
+      hidden: 0
+  - name: Spirit of the wild
+    description: You know where the animals live, and none escapes your gaze.
+    xpQuota: 2000
+    upgrades:
+    - id: tracker
+      name: Tracker
+      icon: {fileID: 2800000, guid: e89eb0645f0e42049afc5bedc008e667, type: 3}
+      tags:
+      - hunting
+      description: The animal you aim at with your bow, or the last one your arrow hit, stands out with a halo, even behind the relief.
+      technicalDescription: 'Interaction hunting.tracker: the last animal hit for 20 s, else the one aimed at with the bow within 64 blocks.'
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: hunting.tracker
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+    - id: scout
+      name: Scout
+      icon: {fileID: 2800000, guid: 053f4885c5803594985a1928cf3089e0, type: 3}
+      tags:
+      - hunting
+      description: 'You see the animals on the maps: their populations on the full-screen map and the animals around you on the minimap.'
+      technicalDescription: 'Interaction hunting.scout: the map''s animal layers and the minimap''s animal dots.'
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: hunting.scout
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+    - id: taxidermist
+      name: Taxidermist
+      icon: {fileID: 2800000, guid: 1bdc51796e782514dba13be95d3b3522, type: 3}
+      tags:
+      - hunting
+      description: Not available yet.
+      technicalDescription: 'To come: trophies.'
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses: []
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 1

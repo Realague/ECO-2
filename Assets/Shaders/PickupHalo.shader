@@ -1,12 +1,15 @@
 // The halo around what the player can pick up (PickupHalo): the mesh pushed out along its normals by
 // _Width (in world units), back faces only, in one translucent unlit colour. Seen from the front,
-// the object hides the hull except a rim around its outline.
+// the object hides the hull except a rim around its outline. With front faces and the Greater depth
+// test (PickupHalo's hidden pass), only what lies behind something else shows: a silhouette.
 Shader "ECO/PickupHalo"
 {
     Properties
     {
         _Color ("Colour", Color) = (0.35, 1, 0.4, 1)
         _Width ("Width", Float) = 0.02
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 1
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth test", Float) = 4
     }
 
     SubShader
@@ -18,9 +21,9 @@ Shader "ECO/PickupHalo"
             Name "Halo"
             Tags { "LightMode" = "SRPDefaultUnlit" }
 
-            Cull Front
+            Cull [_Cull]
             ZWrite Off
-            ZTest LEqual
+            ZTest [_ZTest]
             Blend SrcAlpha OneMinusSrcAlpha
 
             HLSLPROGRAM

@@ -7,8 +7,8 @@ namespace Voxel.Client
 {
     // What a map draws over the world's picture, as elements kept from frame to frame: the nearby
     // animals (dots of their species' colour; the minimap only, the full-screen map passing no
-    // animal layer), the other players (with their names), and the local player's arrow. Each map
-    // says where a world position falls on it.
+    // animal layer, and only with Hunting's Scout), the other players (with their names), and the
+    // local player's arrow. Each map says where a world position falls on it.
     internal sealed class MapMarkers
     {
         // Where a world position falls in the map's frame, and whether it is on the map at all.
@@ -31,7 +31,8 @@ namespace Voxel.Client
         public void Place(NetworkManager networkManager, EcosystemSync ecosystemSync, WorldMap worldMap, Transform localPlayer, Projection project)
         {
             int shown = 0;
-            if (animalLayer != null) ecosystemSync.GetAnimalPositions(animals);
+            // Animals only for a player with Hunting's Scout.
+            if (animalLayer != null && ecosystemSync.ScoutsLocally) ecosystemSync.GetAnimalPositions(animals);
             else animals.Clear();
 
             foreach (KeyValuePair<int, Vector3> animal in animals)

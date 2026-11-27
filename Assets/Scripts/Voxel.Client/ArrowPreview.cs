@@ -61,13 +61,33 @@ namespace Voxel.Client
             mark = BoxMesh.Build("Arrow preview mark", new[] { new[] { (Vector3.zero, new Vector3(1f, 0.05f, 1f)) } });
         }
 
-        // Shows the flight shot from the eye (its position, the way it looks) at this draw (0 to 1) in world.
-        public void Show(World world, Transform eye, float power)
+        // Where a segment of the flight would first hit an animal, if it does (Hunting's Aim).
+        public delegate bool AnimalStop(Vector3 a, Vector3 b, out Vector3 point);
+
+        // Shows the flight shot from the eye (its position, the way it looks) at this draw (0 to 1) in
+        // world; with stopAtAnimal, it ends on the first animal it would hit, its square facing the eye.
+        public void Show(World world, Transform eye, float power, AnimalStop stopAtAnimal = null)
         {
             Vector3 origin = eye.position;
             path.Clear();
             bool stopped = ArrowFlight.Trace(world, origin.ToNumerics(), ArrowFlight.VelocityOf(eye.forward.ToNumerics(), power), out System.Numerics.Vector3 landing,
                 out _, out VoxelHit hit, path);
+            if (stopAtAnimal != null)
+            {
+                for (int i = 1; i < path.Count; i++)
+                {
+                    Vector3 a = path[i - 1].ToUnity(), b = path[i].ToUnity();
+                    if (!stopAtAnimal(a, b, out Vector3 point)) continue;
+
+                    path.RemoveRange(i, path.Count - i);
+                    path.Add(point.ToNumerics());
+                    landing = point.ToNumerics();
+                    Vector3 back = (a - b).normalized;
+                    hit = new VoxelHit { Normal = new BlockPos(Mathf.RoundToInt(back.x), Mathf.RoundToInt(back.y), Mathf.RoundToInt(back.z)) };
+                    stopped = true;
+                    break;
+                }
+            }
 
             Vector3 offset = eye.right * BowOffset.x + eye.up * BowOffset.y;
             points.Clear();

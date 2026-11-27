@@ -862,3 +862,69 @@ Key hints	Raccourcis clavier
 Shown	Affichés
 Hidden	Masqués
 The box of keys at the bottom right of the screen while playing (inventory, map, commands…).	Le cadre des touches en bas à droite de l'écran pendant la partie (inventaire, carte, commandes…).
+Hunting	Chasse
+Hunting animals with the bow, and carrying back what they give. Every calorie spent drawing the bow teaches you.	Chasser les animaux à l'arc et rapporter ce qu'ils donnent. Chaque calorie dépensée à tendre l'arc vous apprend.
+Small game and first arrows	Petit gibier et premières flèches
+Rabbits and hares, mostly missed. You learn to hold the bow steady and not to scare off everything around you.	Des lapins et des lièvres, surtout manqués. Vous apprenez à tenir l'arc droit et à ne pas faire fuir tout ce qui vous entoure.
+Each shot with the bow burns fewer calories: 5 % fewer a step. You learn as much.	Chaque tir à l'arc brûle moins de calories : 5 % de moins par étape. Vous apprenez autant.
+CaloriePercent on hunt: calories × (1 - %); experience counts them before.	CaloriePercent sur hunt : calories × (1 - %) ; l'expérience les compte avant.
+Carcass weight	Poids des carcasses
+The carcasses you carry weigh less: 5 % lighter a step.	Les carcasses que vous portez pèsent moins : 5 % de moins par étape.
+WeightPercent on carcass: every carcass's weight × (1 - %).	WeightPercent sur carcass : le poids de chaque carcasse × (1 - %).
+Draw speed	Vitesse d'attaque
+Your bow is fully drawn sooner: 5 % faster a step.	Votre arc est tendu plus vite : 5 % plus vite par étape.
+TimePercent on hunt: the full draw (0.8 s) × (1 - %).	TimePercent sur hunt : la tension complète (0,8 s) × (1 - %).
+Arrow damage	Dégâts d'attaque
+Your arrows deal more damage: 5 % more a step.	Vos flèches font plus de dégâts : 5 % de plus par étape.
+DamagePercent on hunt: damage × (1 + %).	DamagePercent sur hunt : dégâts × (1 + %).
+Tracks and wind	Pistes et vent
+You read the tracks, come in against the wind, and your arrow goes where you look.	Vous lisez les pistes, vous approchez contre le vent, et votre flèche va où vous regardez.
+Each shot with the bow burns 32 %, then 40 % fewer calories.	Chaque tir à l'arc brûle 32 %, puis 40 % de calories en moins.
+CaloriePercent on hunt, in place of Calorie cost.	CaloriePercent sur hunt, à la place de Coût en calories.
+Carcass weight II	Poids des carcasses II
+The carcasses you carry weigh 32 %, then 40 % less.	Les carcasses que vous portez pèsent 32 %, puis 40 % de moins.
+WeightPercent on carcass, in place of Carcass weight.	WeightPercent sur carcass, à la place de Poids des carcasses.
+Draw speed II	Vitesse d'attaque II
+Your bow is fully drawn 32 %, then 40 % sooner.	Votre arc est tendu 32 %, puis 40 % plus vite.
+TimePercent on hunt, in place of Draw speed.	TimePercent sur hunt, à la place de Vitesse d'attaque.
+Arrow damage II	Dégâts d'attaque II
+Your arrows deal 32 %, then 40 % more damage.	Vos flèches font 32 %, puis 40 % de dégâts en plus.
+DamagePercent on hunt, in place of Arrow damage.	DamagePercent sur hunt, à la place de Dégâts d'attaque.
+The hunter's eye	L'œil du chasseur
+Head or heart: you choose your shot, and the animals no longer hear you coming.	La tête ou le cœur : vous choisissez votre tir, et les animaux ne vous entendent plus venir.
+Marksman	Tireur
+Your way of shooting: one of two, as you choose.	Votre façon de tirer : l'une des deux, à votre choix.
+Interactions hunting.headshot or hunting.aim.	Interactions hunting.headshot ou hunting.aim.
+Headshot	Tir à la tête
+An arrow in the head deals three times its damage instead of twice.	Une flèche dans la tête fait trois fois ses dégâts au lieu de deux.
+Aim	Visé
+While you draw, the arrow's flight shown ends on the animal it would hit.	Pendant que vous tendez l'arc, la trajectoire affichée s'arrête sur l'animal qu'elle toucherait.
+Trapper	Trappeur
+To come: traps.	À venir : les pièges.
+Stealth	Discrétion
+Animals run off from you only once you come within 3 blocks, instead of 6.	Les animaux ne vous fuient qu'à moins de 3 blocs, au lieu de 6.
+Interaction hunting.stealth: the scare radius 3 in place of 6.	Interaction hunting.stealth : rayon de fuite de 3 au lieu de 6.
+Master of the hunt	Maître de la chasse
+Every draw is sure, and every carcass comes home.	Chaque tir est sûr, et chaque carcasse revient au camp.
+Each shot with the bow burns half the calories.	Chaque tir à l'arc brûle moitié moins de calories.
+CaloriePercent on hunt, in place of Calorie cost II.	CaloriePercent sur hunt, à la place de Coût en calories II.
+Carcass weight III	Poids des carcasses III
+The carcasses you carry weigh half as much.	Les carcasses que vous portez pèsent moitié moins.
+WeightPercent on carcass, in place of Carcass weight II.	WeightPercent sur carcass, à la place de Poids des carcasses II.
+Draw speed III	Vitesse d'attaque III
+Your bow is fully drawn in half the time.	Votre arc est tendu en deux fois moins de temps.
+TimePercent on hunt, in place of Draw speed II.	TimePercent sur hunt, à la place de Vitesse d'attaque II.
+Arrow damage III	Dégâts d'attaque III
+Your arrows deal half as much damage again.	Vos flèches font moitié plus de dégâts.
+DamagePercent on hunt, in place of Arrow damage II.	DamagePercent sur hunt, à la place de Dégâts d'attaque II.
+Spirit of the wild	Esprit de la nature sauvage
+You know where the animals live, and none escapes your gaze.	Vous savez où vivent les animaux, et aucun n'échappe à votre regard.
+Tracker	Traqueur
+The animal you aim at with your bow, or the last one your arrow hit, stands out with a halo, even behind the relief.	L'animal que vous visez à l'arc, ou le dernier touché par votre flèche, ressort avec un halo, même derrière le relief.
+Interaction hunting.tracker: the last animal hit for 20 s, else the one aimed at with the bow within 64 blocks.	Interaction hunting.tracker : le dernier animal touché pendant 20 s, sinon celui visé à l'arc jusqu'à 64 blocs.
+Scout	Pisteur
+You see the animals on the maps: their populations on the full-screen map and the animals around you on the minimap.	Vous voyez les animaux sur les cartes : leurs populations sur la grande carte et les animaux autour de vous sur la minimap.
+Interaction hunting.scout: the map's animal layers and the minimap's animal dots.	Interaction hunting.scout : les couches d'animaux de la carte et les points d'animaux de la minimap.
+Taxidermist	Taxidermiste
+To come: trophies.	À venir : les trophées.
++{0} % damage	+{0} % de dégâts

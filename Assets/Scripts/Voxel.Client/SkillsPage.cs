@@ -838,7 +838,8 @@ namespace Voxel.Client
                 string value = Loc.Number((float)bonus.ValueAt(step + 1, upgrade.Steps.Length, upgrade.TierOf(step)), "0.##");
                 switch (bonus.Kind)
                 {
-                    case SkillBonusKind.YieldPercent: return signed ? $"+{value} %" : $"{value}%";
+                    case SkillBonusKind.YieldPercent:
+                    case SkillBonusKind.DamagePercent: return signed ? $"+{value} %" : $"{value}%";
                     case SkillBonusKind.TimePercent:
                     case SkillBonusKind.CaloriePercent:
                     case SkillBonusKind.WeightPercent: return signed ? $"−{value} %" : $"{value}%";
@@ -865,6 +866,7 @@ namespace Voxel.Client
                 case SkillBonusKind.WeightPercent: return Loc.T("{0} % lighter", value);
                 case SkillBonusKind.Recipe: return Loc.T("A new recipe");
                 case SkillBonusKind.FinishChancePercent: return Loc.T("{0} % chance a hit finishes it at once", value);
+                case SkillBonusKind.DamagePercent: return Loc.T("+{0} % damage", value);
                 default: return null;
             }
         }

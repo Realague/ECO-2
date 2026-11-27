@@ -17,14 +17,19 @@ namespace Voxel.Client
         [SerializeField] private float rimWidth = 0.018f;
         [SerializeField] private float glowWidth = 0.055f;
         [SerializeField, Range(0f, 1f)] private float glowAlpha = 0.3f;
+        [Tooltip("Above 0, what lies hidden behind something else shows as a silhouette this opaque (Hunting's tracker).")]
+        [SerializeField, Range(0f, 1f)] private float hiddenAlpha;
 
         private static readonly int ColorId = Shader.PropertyToID("_Color");
         private static readonly int WidthId = Shader.PropertyToID("_Width");
+        private static readonly int CullId = Shader.PropertyToID("_Cull");
+        private static readonly int ZTestId = Shader.PropertyToID("_ZTest");
 
         private readonly List<(Mesh mesh, Matrix4x4 matrix)> parts = new List<(Mesh, Matrix4x4)>();
         private readonly Dictionary<Mesh, Mesh> smoothed = new Dictionary<Mesh, Mesh>();
         private Material rim;
         private Material glow;
+        private Material hidden;
 
         // What to surround this frame; emptied once drawn.
         internal List<(Mesh mesh, Matrix4x4 matrix)> Parts => parts;
@@ -38,6 +43,15 @@ namespace Voxel.Client
             glow.SetFloat(WidthId, glowWidth);
             rim = new Material(haloMaterial) { name = "Pickup rim", renderQueue = (int)RenderQueue.Transparent + 1 };
             rim.SetFloat(WidthId, rimWidth);
+            if (hiddenAlpha > 0f)
+            {
+                // The hull's front faces where they lie behind something: the animal itself, nearer,
+                // never covers them, so the silhouette shows only where it is hidden.
+                hidden = new Material(haloMaterial) { name = "Halo hidden", renderQueue = (int)RenderQueue.Transparent + 2 };
+                hidden.SetFloat(WidthId, 0.01f);
+                hidden.SetFloat(CullId, (float)CullMode.Back);
+                hidden.SetFloat(ZTestId, (float)CompareFunction.Greater);
+            }
         }
 
         private void LateUpdate()
@@ -51,6 +65,11 @@ namespace Voxel.Client
                 rim.SetColor(ColorId, new Color(colour.r, colour.g, colour.b, pulse));
                 Draw(glow);
                 Draw(rim);
+                if (hidden != null)
+                {
+                    hidden.SetColor(ColorId, new Color(colour.r, colour.g, colour.b, hiddenAlpha * pulse));
+                    Draw(hidden);
+                }
             }
 
             parts.Clear();

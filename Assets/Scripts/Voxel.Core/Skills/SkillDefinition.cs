@@ -27,8 +27,11 @@ namespace Voxel.Core
         Interaction,
 
         // A chance, in percent, that a hit finishes the action at once: a standing tree felled in one
-        // blow (MiningSync). Kept last: assets store kinds by number.
-        FinishChancePercent
+        // blow (MiningSync).
+        FinishChancePercent,
+
+        // More damage an arrow deals: a percentage (BowSync). Kept last: assets store kinds by number.
+        DamagePercent
     }
 
     // One help an upgrade gives (SkillBonusKind) to actions of a context (SkillContext): Value, or

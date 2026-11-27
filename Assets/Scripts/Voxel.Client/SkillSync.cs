@@ -135,6 +135,11 @@ namespace Voxel.Client
 
         public float LocalWoodWeightFactor => (float)SkillBonuses.Factor(LocalBonus(SkillBonusKind.WeightPercent, SkillContext.Wood));
 
+        // What a player's skills take off the weight of carcasses (Hunting), as a factor.
+        public float CarcassWeightFactor(ulong clientId) => (float)SkillBonuses.Factor(Bonus(clientId, SkillBonusKind.WeightPercent, SkillContext.Carcass));
+
+        public float LocalCarcassWeightFactor => (float)SkillBonuses.Factor(LocalBonus(SkillBonusKind.WeightPercent, SkillContext.Carcass));
+
         private bool StateOf(ulong clientId, out SkillState state)
         {
             state = null;

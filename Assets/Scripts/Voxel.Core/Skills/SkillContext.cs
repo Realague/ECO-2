@@ -30,8 +30,14 @@ namespace Voxel.Core
         public const string Craft = "craft";
         public const string Category = "category";
 
-        // What weighs: wood (wood:<species>), for the weight a player carries.
+        // What weighs: wood (wood:<species>) and carcasses (carcass:<animal>), for the weight a player
+        // carries.
         public const string Wood = "wood";
+        public const string Carcass = "carcass";
+
+        // Hunting with the bow: a shot (hunt:shoot), the damage dealt to an animal (hunt:<animal>).
+        public const string Hunt = "hunt";
+        public const string Shoot = "shoot";
 
         // Placing a block (place:<block type>) and tilling (till).
         public const string Place = "place";

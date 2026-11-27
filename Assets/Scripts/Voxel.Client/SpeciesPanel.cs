@@ -45,6 +45,7 @@ namespace Voxel.Client
         private readonly List<Row> rows = new List<Row>();
         private readonly List<Group> groups = new List<Group>();
         private bool searching;
+        private bool animalsShown = true;
         private Row selected;
 
         public SpeciesPanel(VisualElement root, EcosystemSync ecosystemSync, WorldMap worldMap)
@@ -163,6 +164,26 @@ namespace Voxel.Client
             rows.Add(row);
         }
 
+        // The animals' menu shows only to a player with Hunting's Scout; hidden, an animal chosen is
+        // let go.
+        public void SetAnimalsShown(bool shown)
+        {
+            if (shown == animalsShown) return;
+
+            animalsShown = shown;
+            if (!shown && selected != null && selected.Kind == SpeciesCensus.Kind.Animal) Choose(selected);
+            if (searching)
+            {
+                Filter();
+                return;
+            }
+
+            foreach (Group group in groups)
+            {
+                if (group.Kind == SpeciesCensus.Kind.Animal) group.Foldout.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         private void Choose(Row row)
         {
             selected?.Button.RemoveFromClassList(SelectedClass);
@@ -191,6 +212,7 @@ namespace Voxel.Client
                     any |= shown;
                 }
 
+                if (group.Kind == SpeciesCensus.Kind.Animal && !animalsShown) any = false;
                 group.Foldout.style.display = any ? DisplayStyle.Flex : DisplayStyle.None;
                 group.Foldout.value = nowSearching ? any : group.WasOpen;
             }

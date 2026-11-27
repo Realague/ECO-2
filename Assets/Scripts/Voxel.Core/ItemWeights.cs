@@ -43,16 +43,24 @@ namespace Voxel.Core
         // What a player's skills take off the weight of wood (Felling's "Taille des stacks"), 1 for none.
         public float WoodFactor { get; }
 
-        public ItemWeights(float[] produceWeights, float[] carcassWeights = null, float[] woodWeights = null, float woodFactor = 1f)
+        // What a player's skills take off the weight of carcasses (Hunting's carcass weight), 1 for none.
+        public float CarcassFactor { get; }
+
+        public ItemWeights(float[] produceWeights, float[] carcassWeights = null, float[] woodWeights = null, float woodFactor = 1f, float carcassFactor = 1f)
         {
             produce = produceWeights ?? new float[0];
             carcasses = carcassWeights ?? new float[0];
             woods = woodWeights ?? new float[0];
             WoodFactor = woodFactor;
+            CarcassFactor = carcassFactor;
         }
 
         // The same weights, with wood weighing this share of its own (a player's skills).
-        public ItemWeights WithWoodFactor(float factor) => factor == WoodFactor ? this : new ItemWeights(produce, carcasses, woods, factor);
+        public ItemWeights WithWoodFactor(float factor) => WithFactors(factor, CarcassFactor);
+
+        // The same weights, with wood and carcasses weighing these shares of their own.
+        public ItemWeights WithFactors(float woodFactor, float carcassFactor) =>
+            woodFactor == WoodFactor && carcassFactor == CarcassFactor ? this : new ItemWeights(produce, carcasses, woods, woodFactor, carcassFactor);
 
         // A carcass's weight by its animal's health (how big it is; AnimalSpeciesAsset.health: small
         // game 30, a fox or a heron 50, a deer or a wolf 60, a bear or a crocodile 100): 1 kg, 3, 6
@@ -107,7 +115,7 @@ namespace Voxel.Core
             if (Items.IsCarcass(item))
             {
                 int species = Items.CarcassSpecies(item);
-                return species < carcasses.Length ? carcasses[species] : CarcassWeightFor(60f);
+                return (species < carcasses.Length ? carcasses[species] : CarcassWeightFor(60f)) * CarcassFactor;
             }
 
             if (Items.IsWood(item))

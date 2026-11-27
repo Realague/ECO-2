@@ -396,6 +396,29 @@ namespace Voxel.Client
             }
         }
 
+        // The animal whose place among the drawn matrices is kept at each Render (Hunting's tracker,
+        // HuntTracker), and that place: its species, -1 when it was not drawn, and its index.
+        public int TrackedAnimal { get; set; }
+        private int trackedSpecies = -1;
+        private int trackedIndex;
+
+        // Whether an animal is shown on this machine.
+        public bool IsShown(int animalId) => views.ContainsKey(animalId);
+
+        // The meshes of the tracked animal as last drawn (for a halo); false if it was not drawn.
+        public bool CollectAnimalParts(int animalId, List<(Mesh mesh, Matrix4x4 matrix)> into)
+        {
+            if (assets == null || animalId == 0 || animalId != TrackedAnimal || trackedSpecies < 0 || !views.ContainsKey(animalId)) return false;
+
+            IReadOnlyList<SpeciesAsset.Part> parts = assets[trackedSpecies].Parts;
+            for (int p = 0; p < parts.Count; p++)
+            {
+                if (trackedIndex < matrices[trackedSpecies][p].Length) into.Add((parts[p].mesh, matrices[trackedSpecies][p][trackedIndex]));
+            }
+
+            return true;
+        }
+
         // A carcass: the animal rolled onto its side about its body's centre, resting on the ground.
         private Matrix4x4 LyingPose(CarcassView carcass)
         {
@@ -529,9 +552,17 @@ namespace Voxel.Client
             }
 
             float now = Time.time;
-            foreach (View view in views.Values)
+            trackedSpecies = -1;
+            foreach (KeyValuePair<int, View> entry in views)
             {
+                View view = entry.Value;
                 int s = view.SpeciesIndex;
+                if (entry.Key == TrackedAnimal)
+                {
+                    trackedSpecies = s;
+                    trackedIndex = counts[s];
+                }
+
                 Vector3 position = Afloat(s, OnSmoothGround(s, view.PositionAt(now)));
                 Quaternion rotation = Quaternion.Euler(0f, view.FacingAt(now), 0f);
                 AnimalSpeciesAsset asset = assets[s];

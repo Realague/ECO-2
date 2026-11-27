@@ -70,6 +70,7 @@ namespace Voxel.Client
         private const int WoundFleeSteps = 10;
         private const int ScareSteps = 6;
         private const float ScareRadius = 6f;
+        private const float StealthScareRadius = 3f;
         private const float ScareInterval = 0.25f;
         private const float ScareCooldownSeconds = 1f;
         private const float FleeFlagSeconds = 1f;
@@ -908,7 +909,7 @@ namespace Voxel.Client
 
             if (ecosystem != null)
             {
-                Census = TakeCensus(kind, species, Census.Version + 1);
+                Census = TakeCensus(kind, species, Census.Version + 1, ScoutsLocally);
                 return;
             }
 
@@ -920,13 +921,18 @@ namespace Voxel.Client
             }
         }
 
-        // Server side: the counts of every species and the density grid of one.
-        private SpeciesCensus TakeCensus(SpeciesCensus.Kind kind, int species, int version)
+        // Whether the local player sees the animals on the maps (Hunting's Scout).
+        public bool ScoutsLocally => skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, SkillInteractions.Scout);
+
+        // Server side: the counts of every species and the density grid of one. Without Hunting's Scout
+        // (seesAnimals false) the animals' counts are zeros and their grids are not drawn.
+        private SpeciesCensus TakeCensus(SpeciesCensus.Kind kind, int species, int version, bool seesAnimals)
         {
+            if (!seesAnimals && kind == SpeciesCensus.Kind.Animal) kind = SpeciesCensus.Kind.None;
             var census = new SpeciesCensus
             {
                 PlantCounts = ecosystem.PlantCounts(),
-                AnimalCounts = ecosystem.AnimalCounts(),
+                AnimalCounts = seesAnimals ? ecosystem.AnimalCounts() : new int[animalAssets.Length],
                 Version = version
             };
 
@@ -977,7 +983,8 @@ namespace Voxel.Client
             if (lastCensus.TryGetValue(senderId, out float last) && now - last < CensusInterval) return;
 
             lastCensus[senderId] = now;
-            SpeciesCensus census = TakeCensus((SpeciesCensus.Kind)kind, species, 0);
+            bool scout = skillSync != null && skillSync.Has(senderId, SkillBonusKind.Interaction, SkillInteractions.Scout);
+            SpeciesCensus census = TakeCensus((SpeciesCensus.Kind)kind, species, 0, scout);
             int size = 4 * sizeof(int) + (census.PlantCounts.Length + census.AnimalCounts.Length) * sizeof(int)
                 + census.SoilMeans.Length * sizeof(float) + sizeof(byte) + 4 * sizeof(int) + census.Grid.Length;
             using (var writer = new FastBufferWriter(size, Allocator.Temp))
@@ -1462,6 +1469,13 @@ namespace Voxel.Client
             return speciesIndex >= 0 && speciesIndex < animalAssets.Length ? animalAssets[speciesIndex].name : "?";
         }
 
+        // The animals this machine shows (null before a session and on a dedicated server).
+        internal AnimalViews AnimalViews => animalViews;
+
+        // Server side: the name of a living animal's species ("?" for none), for the skills' contexts.
+        internal string AnimalNameOf(int animalId) =>
+            ecosystem != null && ecosystem.TryGetAnimal(animalId, out Animal animal) ? AnimalName(animal.SpeciesIndex) : "?";
+
         // Name of what a plant species' harvest gives (Items.Produce), for display.
         public string ProduceName(int speciesIndex)
         {
@@ -1588,11 +1602,13 @@ namespace Voxel.Client
                 if (client.PlayerObject == null) continue;
 
                 Vector3 player = client.PlayerObject.transform.position;
+                // Hunting's Stealth: animals run off only once the player comes this close.
+                float radius = skillSync != null && skillSync.Has(client.ClientId, SkillBonusKind.Interaction, SkillInteractions.Stealth) ? StealthScareRadius : ScareRadius;
                 foreach (Animal animal in ecosystem.Animals)
                 {
                     float dx = animal.X + 0.5f - player.x;
                     float dz = animal.Z + 0.5f - player.z;
-                    if (dx * dx + dz * dz > ScareRadius * ScareRadius) continue;
+                    if (dx * dx + dz * dz > radius * radius) continue;
                     if (animalSpecies[animal.SpeciesIndex].EatsAnimals.Length > 0) continue;
                     if (fledAt.TryGetValue(animal.Id, out float at) && now - at < ScareCooldownSeconds) continue;
 

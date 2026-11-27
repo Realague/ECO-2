@@ -28,6 +28,11 @@ namespace Voxel.Core
         // Picking up a piece of rubble (RubbleSync).
         public const float PerRubblePickedUp = 1f;
 
+        // A shot with the bow at full draw (BowSync), a share of it at less, never under a third.
+        public const float PerBowShot = 2f;
+
+        public static float PerShot(float power) => PerBowShot * System.Math.Max(0.3f, System.Math.Min(1f, power));
+
         // A move longer than this in one frame is a teleport, which costs nothing.
         public const float LongestStep = 10f;
 

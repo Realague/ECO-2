@@ -106,6 +106,51 @@ namespace Voxel.Core.Tests
             Assert.AreEqual(15f, progress.Xp, 1e-4f, "only its own actions teach it");
         }
 
+        // Hunting: a bow shot unlocks and teaches it; its damage, draw and carcass bonuses apply to every
+        // animal, shot and carcass, and to nothing else.
+        [Test]
+        public void Hunting_UnlocksWithABowShot_AndItsBonusesReachItsActions()
+        {
+            var tiers = new TierDefinition[SkillDefinition.TierCount];
+            for (int t = 0; t < tiers.Length; t++) tiers[t] = new TierDefinition { Name = "T" + (t + 1), XpQuota = 100f, Upgrades = new UpgradeDefinition[0] };
+            tiers[0].Upgrades = new[]
+            {
+                Single("damage", SkillBonusKind.DamagePercent, SkillContext.Hunt, 25),
+                Single("drawSpeed", SkillBonusKind.TimePercent, SkillContext.Hunt, 10),
+                Single("carcassWeight", SkillBonusKind.WeightPercent, SkillContext.Carcass, 20),
+                Single("scout", SkillBonusKind.Interaction, SkillInteractions.Scout, 0)
+            };
+            SkillDefinition skill = new SkillDefinition
+            {
+                Id = "hunting",
+                Name = "Hunting",
+                Unlocks = new[] { new SkillUnlock { Context = SkillContext.Hunt, Tool = Items.Bow } },
+                XpContexts = new[] { SkillContext.Hunt },
+                PointsPerTier = 8,
+                Tiers = tiers
+            }.Seal();
+            SkillCatalog catalog = CatalogOf(skill);
+            var state = new SkillState();
+            string shot = SkillContext.Of(SkillContext.Hunt, SkillContext.Shoot);
+
+            Assert.IsFalse(SkillRules.Practise(catalog, state, shot, 2f, Items.Axe), "a shot needs the bow");
+            Assert.IsTrue(SkillRules.Practise(catalog, state, shot, 100f, Items.Bow));
+            state.TryGet("hunting", out SkillProgress progress);
+            Assert.IsTrue(progress.Unlocked);
+            foreach (string upgrade in new[] { "damage", "drawSpeed", "carcassWeight", "scout" })
+            {
+                Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, upgrade), upgrade);
+            }
+
+            Assert.AreEqual(25, SkillBonuses.Total(catalog, state, SkillBonusKind.DamagePercent, SkillContext.Of(SkillContext.Hunt, "Deer")), 1e-9);
+            Assert.AreEqual(10, SkillBonuses.Total(catalog, state, SkillBonusKind.TimePercent, shot), 1e-9);
+            Assert.AreEqual(0, SkillBonuses.Total(catalog, state, SkillBonusKind.TimePercent, "fell:Oak"), 1e-9, "not felling");
+            Assert.AreEqual(20, SkillBonuses.Total(catalog, state, SkillBonusKind.WeightPercent, SkillContext.Carcass), 1e-9);
+            Assert.AreEqual(0, SkillBonuses.Total(catalog, state, SkillBonusKind.WeightPercent, SkillContext.Wood), 1e-9, "not wood");
+            Assert.IsTrue(SkillBonuses.Has(catalog, state, SkillBonusKind.Interaction, SkillInteractions.Scout));
+            Assert.IsFalse(SkillBonuses.Has(catalog, state, SkillBonusKind.Interaction, SkillInteractions.Tracker));
+        }
+
         [Test]
         public void Points_ComeAQuarterAtATime_AndTiersOpenByQuota()
         {

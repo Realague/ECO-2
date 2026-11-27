@@ -63,6 +63,23 @@ namespace Voxel.Core.Tests
             Assert.AreSame(weights, weights.WithWoodFactor(1f));
         }
 
+        // Hunting's carcass weight lightens carcasses only; a shot costs calories by its draw.
+        [Test]
+        public void ACarcassFactor_LightensCarcassesOnly_AndAShotCostsByItsDraw()
+        {
+            var weights = new ItemWeights(new[] { 0.2f }, new[] { 6f }, new[] { 0.8f });
+            ItemWeights lighter = weights.WithFactors(1f, 0.5f);
+
+            Assert.AreEqual(3f, lighter.Of(Items.Carcass(0)), 1e-6f);
+            Assert.AreEqual(0.8f, lighter.Of(Items.WoodOf(0)), 1e-6f, "wood as it was");
+            Assert.AreEqual(0.2f, lighter.Of(Items.Produce(0)), 1e-6f);
+            Assert.AreEqual(0.5f, lighter.WithWoodFactor(0.5f).CarcassFactor, 1e-6f, "the other factor is kept");
+            Assert.AreSame(weights, weights.WithFactors(1f, 1f));
+
+            Assert.AreEqual(HungerRules.PerBowShot, HungerRules.PerShot(1f), 1e-6f);
+            Assert.AreEqual(HungerRules.PerBowShot * 0.3f, HungerRules.PerShot(0f), 1e-6f, "never under a third");
+        }
+
         [Test]
         public void Wood_StillGoesOnStockpiles()
         {
