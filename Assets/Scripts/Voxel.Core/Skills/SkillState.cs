@@ -69,6 +69,15 @@ namespace Voxel.Core
             Touch();
         }
 
+        // Forgets one skill, as if it had never been practised (the /skill reset command).
+        public bool Remove(string skillId)
+        {
+            if (!skills.Remove(skillId ?? "")) return false;
+
+            Touch();
+            return true;
+        }
+
         public void CopyFrom(SkillState other)
         {
             skills.Clear();

@@ -32,6 +32,7 @@ namespace Voxel.Client
         [SerializeField] private EcosystemSync ecosystemSync;
         [SerializeField] private ClaimSync claimSync;
         [SerializeField] private InventorySync inventorySync;
+        [SerializeField] private SkillSync skillSync;
 
         private bool serverRunning;
         private bool clientRunning;
@@ -150,6 +151,69 @@ namespace Voxel.Client
                     break;
                 case CommandKind.Give:
                     Give(clientId, command);
+                    break;
+                case CommandKind.SkillList:
+                case CommandKind.SkillXp:
+                case CommandKind.SkillReset:
+                    Skill(clientId, command);
+                    break;
+            }
+        }
+
+        // The /skill commands: a player's skills listed, experience given or taken, skills forgotten.
+        private void Skill(ulong clientId, Command command)
+        {
+            ulong target = command.Player < 0 ? clientId : (ulong)command.Player;
+            if (!networkManager.ConnectedClients.ContainsKey(target))
+            {
+                Reply(clientId, $"There is no player #{command.Player}. /players lists them.");
+                return;
+            }
+
+            if (skillSync == null)
+            {
+                Reply(clientId, "Skills are not available on this server.");
+                return;
+            }
+
+            string whose = target == clientId ? "your" : $"player #{target}'s";
+            SkillDefinition skill = null;
+            if (!string.IsNullOrEmpty(command.Name) && !skillSync.TryFindSkill(command.Name, out skill))
+            {
+                Reply(clientId, $"There is no skill called '{command.Name}'. Skills: {skillSync.SkillNames()}.");
+                return;
+            }
+
+            switch (command.Kind)
+            {
+                case CommandKind.SkillList:
+                    Reply(clientId, skillSync.Describe(target) ?? $"No skills known for player #{target}.");
+                    break;
+
+                case CommandKind.SkillXp:
+                    if (!skillSync.AddXp(target, skill, command.Amount, out SkillProgress progress))
+                    {
+                        Reply(clientId, $"No skills known for player #{target}.");
+                        return;
+                    }
+
+                    string change = command.Amount > 0f ? $"Gave {command.Amount:0} kcal of experience to" : $"Took {-command.Amount:0} kcal of experience from";
+                    Reply(clientId, $"{change} {whose} {skill.Name}: {progress.Xp:0} / {skill.MaxXp:0} kcal, tier {SkillRules.OpenTiers(skill, progress)}, "
+                        + $"{SkillRules.PointsLeft(skill, progress)} points left.");
+                    if (target != clientId) Reply(target, $"Player #{clientId} changed your {skill.Name} experience by {command.Amount:0} kcal.");
+                    break;
+
+                case CommandKind.SkillReset:
+                    int forgotten = skillSync.Reset(target, skill);
+                    if (forgotten < 0)
+                    {
+                        Reply(clientId, $"No skills known for player #{target}.");
+                        return;
+                    }
+
+                    string what = skill != null ? $"{whose} {skill.Name}" : $"{whose} skills";
+                    Reply(clientId, forgotten == 0 ? $"Nothing to reset: {what} had no experience." : $"Reset {what}: no experience, no upgrades, locked until practised again.");
+                    if (target != clientId && forgotten > 0) Reply(target, $"Player #{clientId} reset {(skill != null ? "your " + skill.Name : "your skills")}.");
                     break;
             }
         }

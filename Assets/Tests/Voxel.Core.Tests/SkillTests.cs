@@ -264,6 +264,60 @@ namespace Voxel.Core.Tests
             Assert.AreEqual(10 + 50, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldPercent, "fell:Oak"), 1e-9, "the chained upgrade takes the place of the one it replaces");
         }
 
+        // The /skill xp command: experience given unlocks the skill and stops at its maximum; taken,
+        // it takes back what it no longer opens or pays for, the highest tier first, and never goes
+        // under 0. /skill reset forgets the skill.
+        [Test]
+        public void ExperienceGivenAndTaken_TakesBackWhatItNoLongerPaysFor()
+        {
+            SkillDefinition skill = Felling();
+            var state = new SkillState();
+            SkillProgress progress = state.Get("felling");
+
+            Assert.IsTrue(SkillRules.AddXp(skill, progress, 100f));
+            Assert.IsTrue(progress.Unlocked, "a gain unlocks it");
+            Assert.AreEqual(2, SkillRules.OpenTiers(skill, progress));
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "autoBuck"));
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "speed"));
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "yield"), "tier 2, requires autoBuck");
+            Assert.AreEqual(3, SkillRules.PointsSpent(skill, progress));
+
+            Assert.IsTrue(SkillRules.AddXp(skill, progress, -60f));
+            Assert.AreEqual(40f, progress.Xp, 1e-4f);
+            Assert.AreEqual(1, SkillRules.OpenTiers(skill, progress));
+            Assert.IsFalse(progress.Of("yield").Any, "its tier is closed again");
+            Assert.IsFalse(progress.Of("speed").Any, "one point left: the last upgrade of the tier goes first");
+            Assert.IsTrue(progress.Of("autoBuck").Any);
+            Assert.AreEqual(0, SkillRules.PointsLeft(skill, progress));
+
+            Assert.IsTrue(SkillRules.AddXp(skill, progress, -1000f));
+            Assert.AreEqual(0f, progress.Xp);
+            Assert.IsTrue(progress.Unlocked, "taking experience does not lock it");
+            Assert.AreEqual(0, progress.Upgrades.Count);
+
+            SkillRules.AddXp(skill, progress, 1e9f);
+            Assert.AreEqual(skill.MaxXp, progress.Xp, 1e-3f, "no more than the skill holds");
+            Assert.IsFalse(SkillRules.AddXp(skill, progress, 10f), "already full: nothing changes");
+
+            Assert.IsTrue(state.Remove("felling"));
+            Assert.IsFalse(state.TryGet("felling", out _));
+            Assert.IsFalse(state.Remove("felling"));
+        }
+
+        // An upgrade whose requirement was taken back goes with it.
+        [Test]
+        public void AnUpgrade_GoesWithWhatItRequires()
+        {
+            SkillDefinition skill = Felling();
+            var progress = new SkillProgress { Unlocked = true, Xp = skill.MaxXp };
+            SkillRules.Buy(skill, progress, "autoBuck");
+            SkillRules.Buy(skill, progress, "yield");
+            progress.Upgrades.Remove("autoBuck");
+
+            Assert.IsTrue(SkillRules.TrimToExperience(skill, progress));
+            Assert.IsFalse(progress.Of("yield").Any);
+        }
+
         [Test]
         public void Bonuses_ApplyWithFloors()
         {

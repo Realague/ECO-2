@@ -114,5 +114,39 @@ namespace Voxel.Core.Tests
             Assert.IsFalse(Command.TryParse($"/give dirt {Command.MaxGiveCount + 1}", out _, out _));
             Assert.IsFalse(Command.TryParse("/give dirt 5 #x", out _, out _));
         }
+
+        [Test]
+        public void Skill_ListsGivesTakesAndResets()
+        {
+            Assert.IsTrue(Command.TryParse("/skill", out Command command, out _));
+            Assert.AreEqual(CommandKind.SkillList, command.Kind);
+            Assert.AreEqual(-1, command.Player);
+            Assert.IsTrue(Command.TryParse("/skills #2", out command, out _));
+            Assert.AreEqual(CommandKind.SkillList, command.Kind);
+            Assert.AreEqual(2, command.Player);
+
+            Assert.IsTrue(Command.TryParse("/skill xp Abattage 500", out command, out _));
+            Assert.AreEqual(CommandKind.SkillXp, command.Kind);
+            Assert.AreEqual("abattage", command.Name);
+            Assert.AreEqual(500f, command.Amount);
+            Assert.IsTrue(Command.TryParse("/skill XP felling -250.5 #1", out command, out _));
+            Assert.AreEqual(-250.5f, command.Amount);
+            Assert.AreEqual(1, command.Player);
+
+            Assert.IsTrue(Command.TryParse("/skill reset", out command, out _));
+            Assert.AreEqual(CommandKind.SkillReset, command.Kind);
+            Assert.AreEqual("", command.Name, "every skill");
+            Assert.IsTrue(Command.TryParse("/skill reset all #3", out command, out _));
+            Assert.AreEqual("", command.Name);
+            Assert.AreEqual(3, command.Player);
+            Assert.IsTrue(Command.TryParse("/skill reset Chasse", out command, out _));
+            Assert.AreEqual("chasse", command.Name);
+
+            Assert.IsFalse(Command.TryParse("/skill xp felling", out _, out _), "no amount");
+            Assert.IsFalse(Command.TryParse("/skill xp 50", out _, out _), "no skill");
+            Assert.IsFalse(Command.TryParse("/skill xp felling 0", out _, out _));
+            Assert.IsFalse(Command.TryParse($"/skill xp felling {Command.MaxXpChange + 1}", out _, out _));
+            Assert.IsFalse(Command.TryParse("/skill buy felling", out _, out _));
+        }
     }
 }

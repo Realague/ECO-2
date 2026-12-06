@@ -125,6 +125,97 @@ namespace Voxel.Core
             return SkillRefusal.None;
         }
 
+        // Experience given (amount above 0) or taken (below 0) by hand, the /skill xp command: kept
+        // between 0 and the skill's maximum; a gain unlocks the skill. What the experience left no
+        // longer opens or pays for is taken back (TrimToExperience). True when anything changed.
+        public static bool AddXp(SkillDefinition skill, SkillProgress progress, float amount)
+        {
+            bool wasUnlocked = progress.Unlocked;
+            float before = progress.Xp;
+            if (amount > 0f) progress.Unlocked = true;
+            progress.Xp = Math.Max(0f, Math.Min(skill.MaxXp, progress.Xp + amount));
+            bool trimmed = TrimToExperience(skill, progress);
+            return trimmed || progress.Xp != before || progress.Unlocked != wasUnlocked;
+        }
+
+        // Takes back the steps and options bought that the experience no longer opens (their tier
+        // closed) or pays for (more points spent than earned): from the highest tier down and, within
+        // a tier, the last upgrade first, one step or option at a time, so that an upgrade goes before
+        // those of earlier tiers it requires or replaces; then any upgrade whose requirement is gone.
+        // True when it took anything back.
+        public static bool TrimToExperience(SkillDefinition skill, SkillProgress progress)
+        {
+            int open = OpenTiers(skill, progress);
+            int earned = PointsEarned(skill, progress);
+            bool taken = false;
+            for (int tier = skill.Tiers.Length; tier >= 1; tier--)
+            {
+                UpgradeDefinition[] upgrades = skill.Tiers[tier - 1].Upgrades;
+                for (int u = upgrades.Length - 1; u >= 0; u--)
+                {
+                    UpgradeDefinition upgrade = upgrades[u];
+                    while (true)
+                    {
+                        UpgradeProgress bought = progress.Of(upgrade.Id);
+                        if (!bought.Any) break;
+
+                        int lastTier = upgrade.HasChoices ? upgrade.Tier : upgrade.TierOf(bought.Steps - 1);
+                        if (lastTier <= open && PointsSpent(skill, progress) <= earned) break;
+
+                        TakeOne(progress, upgrade, bought);
+                        taken = true;
+                    }
+                }
+            }
+
+            // An upgrade left without what it requires or replaces goes too (staged steps of an earlier
+            // tier may need a later one).
+            bool changed = true;
+            while (changed)
+            {
+                changed = false;
+                foreach (UpgradeDefinition upgrade in skill.Upgrades)
+                {
+                    if (!progress.Of(upgrade.Id).Any) continue;
+
+                    bool missing = !string.IsNullOrEmpty(upgrade.Replaces) && !progress.Of(upgrade.Replaces).Any;
+                    foreach (string required in upgrade.Requires)
+                    {
+                        if (!skill.TryGetUpgrade(required, out UpgradeDefinition other) || !IsComplete(other, progress.Of(required))) missing = true;
+                    }
+
+                    if (!missing) continue;
+
+                    progress.Upgrades.Remove(upgrade.Id);
+                    changed = taken = true;
+                }
+            }
+
+            return taken;
+        }
+
+        // Takes back the last step, or the last option chosen, of an upgrade.
+        private static void TakeOne(SkillProgress progress, UpgradeDefinition upgrade, UpgradeProgress bought)
+        {
+            if (upgrade.HasChoices)
+            {
+                for (int choice = 31; choice >= 0; choice--)
+                {
+                    if (!bought.HasChoice(choice)) continue;
+
+                    bought.Choices &= ~(1u << choice);
+                    break;
+                }
+            }
+            else
+            {
+                bought.Steps--;
+            }
+
+            if (bought.Any) progress.Upgrades[upgrade.Id] = bought;
+            else progress.Upgrades.Remove(upgrade.Id);
+        }
+
         // A player did something (context, SkillContext) burning these calories with a tool in hand
         // (Items.None for none): it unlocks the skills whose condition it meets (and whose prerequisite
         // skills have reached their tier), then gives its calories as experience to the unlocked

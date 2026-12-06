@@ -941,6 +941,7 @@ MonoBehaviour:
   ecosystemSync: {fileID: 490447448}
   claimSync: {fileID: 490447459}
   inventorySync: {fileID: 490447450}
+  skillSync: {fileID: 490447462}
 --- !u!114 &490447454
 MonoBehaviour:
   m_ObjectHideFlags: 0

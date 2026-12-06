@@ -161,6 +161,13 @@ namespace Voxel.Client
             var before = Snapshot(state);
             if (!SkillRules.Practise(catalog, state, context, calories, tool)) return;
 
+            TellChanges(clientId, state, before);
+        }
+
+        // Tells a player what changed since the snapshot (a skill unlocked, a tier reached, points
+        // earned) and sends their state at once if any of it did.
+        private void TellChanges(ulong clientId, SkillState state, Dictionary<string, (bool unlocked, int tiers, int points)> before)
+        {
             foreach (SkillDefinition skill in catalog.Skills)
             {
                 state.TryGet(skill.Id, out SkillProgress progress);
@@ -173,6 +180,103 @@ namespace Voxel.Client
                 else if (gained > 0) Tell(clientId, Notice.Points, skill.Id, gained);
                 if (unlocked != was.unlocked || tiers != was.tiers || points != was.points) urgent.Add(clientId);
             }
+        }
+
+        // ---- Server: the /skill commands (CommandSync) ----
+
+        // A skill named in a command: its id, its English name or its name in the server's language,
+        // compared as Command.Normalise leaves them.
+        internal bool TryFindSkill(string normalisedName, out SkillDefinition found)
+        {
+            foreach (SkillDefinition skill in catalog.Skills)
+            {
+                if (Command.Normalise(skill.Id) == normalisedName || Command.Normalise(skill.Name) == normalisedName
+                    || Command.Normalise(Loc.T(skill.Name)) == normalisedName)
+                {
+                    found = skill;
+                    return true;
+                }
+            }
+
+            found = null;
+            return false;
+        }
+
+        // The skills' names, for a command's answer.
+        internal string SkillNames()
+        {
+            var names = new List<string>();
+            foreach (SkillDefinition skill in catalog.Skills) names.Add(skill.Name);
+            return string.Join(", ", names);
+        }
+
+        // Experience given to (or taken from) a player's skill, even in creative mode; what the
+        // experience no longer pays for is taken back (SkillRules.AddXp). False for no such player.
+        internal bool AddXp(ulong clientId, SkillDefinition skill, float amount, out SkillProgress progress)
+        {
+            progress = null;
+            if (!IsServer || !registry.TryGetState(clientId, out PlayerState player)) return false;
+
+            SkillState state = player.Skills;
+            var before = Snapshot(state);
+            progress = state.Get(skill.Id);
+            if (SkillRules.AddXp(skill, progress, amount)) ChangedByCommand(clientId, state, before);
+            return true;
+        }
+
+        // Forgets one of a player's skills (null: every one), as if never practised. The number forgotten,
+        // -1 for no such player.
+        internal int Reset(ulong clientId, SkillDefinition skill)
+        {
+            if (!IsServer || !registry.TryGetState(clientId, out PlayerState player)) return -1;
+
+            SkillState state = player.Skills;
+            var before = Snapshot(state);
+            int forgotten = 0;
+            if (skill != null)
+            {
+                if (state.Remove(skill.Id)) forgotten = 1;
+            }
+            else
+            {
+                foreach (KeyValuePair<string, SkillProgress> entry in state.Entries) forgotten++;
+                state.Clear();
+            }
+
+            if (forgotten > 0) ChangedByCommand(clientId, state, before);
+            return forgotten;
+        }
+
+        // A player's skills, one line each, for a command's answer; null for no such player.
+        internal string Describe(ulong clientId)
+        {
+            if (!IsServer || !registry.TryGetState(clientId, out PlayerState player)) return null;
+
+            var lines = new List<string>();
+            foreach (SkillDefinition skill in catalog.Skills)
+            {
+                player.Skills.TryGet(skill.Id, out SkillProgress progress);
+                if (progress == null || !progress.Unlocked)
+                {
+                    lines.Add($"{skill.Name}: locked ({(progress?.Xp ?? 0f):0} kcal)");
+                    continue;
+                }
+
+                lines.Add($"{skill.Name}: tier {SkillRules.OpenTiers(skill, progress)}, {progress.Xp:0} / {skill.MaxXp:0} kcal, "
+                    + $"{SkillRules.PointsLeft(skill, progress)} points left of {SkillRules.PointsEarned(skill, progress)}, {SkillRules.PointsSpent(skill, progress)} spent");
+            }
+
+            return string.Join("\n", lines);
+        }
+
+        // A player's skills changed by a command: they are told, sent them at once, and sent what they
+        // may carry (the skills lighten wood and carcasses).
+        private void ChangedByCommand(ulong clientId, SkillState state, Dictionary<string, (bool unlocked, int tiers, int points)> before)
+        {
+            state.Touch();
+            TellChanges(clientId, state, before);
+            urgent.Add(clientId);
+            inventorySync.Publish(clientId);
         }
 
         private Dictionary<string, (bool unlocked, int tiers, int points)> Snapshot(SkillState state)

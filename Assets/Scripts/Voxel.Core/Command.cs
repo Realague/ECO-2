@@ -13,7 +13,10 @@ namespace Voxel.Core
         TeleportToPlayer,
         Spawn,
         Give,
-        Fly
+        Fly,
+        SkillList,
+        SkillXp,
+        SkillReset
     }
 
     // A command typed by a player, as the server runs it (CommandSync). The text may start with "/";
@@ -26,6 +29,9 @@ namespace Voxel.Core
     //   spawn <name> [count]    animals or plants of a species, where the player aims
     //   give <item> [count] [#player]   items into the player's bag, or that player's
     //   fly [on|off]            flight allowed or not (switched when neither is given), for tests
+    //   skill [#player]         a player's skills: tier, experience, points left
+    //   skill xp <skill> <amount> [#player]   experience given, or taken when negative
+    //   skill reset [skill] [#player]         a skill, or every one, forgotten
     // A species or item name may be written in several words ("snow hare" is SnowHare), with or
     // without accents.
     public sealed class Command
@@ -35,7 +41,10 @@ namespace Voxel.Core
         public const int MaxGiveCount = 999;
 
         public const string HelpText =
-            "Commands: /give <item> [count] [#player], /spawn <animal or plant> [count], /tp <x> <z>, /tp <x> <y> <z>, /tp <player number>, /fly [on|off], /players, /help";
+            "Commands: /give <item> [count] [#player], /spawn <animal or plant> [count], /tp <x> <z>, /tp <x> <y> <z>, /tp <player number>, /fly [on|off], /skill [#player], /skill xp <skill> <amount> [#player], /skill reset [skill] [#player], /players, /help";
+
+        // The most experience one /skill xp gives or takes.
+        public const float MaxXpChange = 100000f;
 
         public CommandKind Kind { get; private set; }
 
@@ -53,6 +62,10 @@ namespace Voxel.Core
 
         // Fly: on (true), off (false), or switched (null).
         public bool? On { get; private set; }
+
+        // SkillXp: the experience given, taken when negative. The skills' commands use Name (the
+        // skill, empty for every one with SkillReset) and Player (-1 for the one who typed it).
+        public float Amount { get; private set; }
 
         public static bool TryParse(string text, out Command command, out string error)
         {
@@ -97,6 +110,10 @@ namespace Voxel.Core
                 case "give":
                     return TryParseGive(words, out command, out error);
 
+                case "skill":
+                case "skills":
+                    return TryParseSkill(words, out command, out error);
+
                 case "fly":
                     if (words.Length > 2 || (words.Length == 2 && words[1].ToLowerInvariant() != "on" && words[1].ToLowerInvariant() != "off"))
                     {
@@ -124,6 +141,68 @@ namespace Voxel.Core
             }
 
             return new string(kept.ToArray());
+        }
+
+        // skill [#player], skill xp <skill> <amount> [#player], skill reset [skill|all] [#player].
+        private static bool TryParseSkill(string[] words, out Command command, out string error)
+        {
+            const string Usage = "Use /skill [#player], /skill xp <skill> <amount> [#player] (a negative amount takes experience) or /skill reset [skill] [#player].";
+            command = null;
+            error = null;
+            int last = words.Length - 1;
+            int player = -1;
+            if (last >= 1 && words[last].StartsWith("#", StringComparison.Ordinal))
+            {
+                if (!int.TryParse(words[last].Substring(1), NumberStyles.Integer, CultureInfo.InvariantCulture, out player) || player < 0)
+                {
+                    error = $"'{words[last]}' is not a player number. /players lists them.";
+                    return false;
+                }
+
+                last--;
+            }
+
+            if (last == 0)
+            {
+                command = new Command { Kind = CommandKind.SkillList, Player = player };
+                return true;
+            }
+
+            string action = words[1].ToLowerInvariant();
+            if (action == "reset")
+            {
+                string name = Normalise(string.Join(" ", words, 2, Math.Max(0, last - 1)));
+                command = new Command { Kind = CommandKind.SkillReset, Name = name == "all" ? "" : name, Player = player };
+                return true;
+            }
+
+            if (action != "xp")
+            {
+                error = Usage;
+                return false;
+            }
+
+            if (last < 3 || !float.TryParse(words[last], NumberStyles.Float, CultureInfo.InvariantCulture, out float amount) || float.IsNaN(amount))
+            {
+                error = Usage;
+                return false;
+            }
+
+            if (amount == 0f || Math.Abs(amount) > MaxXpChange)
+            {
+                error = $"The amount must be between -{MaxXpChange} and {MaxXpChange}, and not 0.";
+                return false;
+            }
+
+            string skill = Normalise(string.Join(" ", words, 2, last - 2));
+            if (skill.Length == 0)
+            {
+                error = Usage;
+                return false;
+            }
+
+            command = new Command { Kind = CommandKind.SkillXp, Name = skill, Amount = amount, Player = player };
+            return true;
         }
 
         private static bool TryParseGive(string[] words, out Command command, out string error)
