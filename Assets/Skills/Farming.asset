@@ -1,0 +1,537 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158e2fc7b558d24ead26d0bb5d206d2, type: 3}
+  m_Name: Farming
+  m_EditorClassIdentifier: Voxel.Client::Voxel.Client.SkillAsset
+  id: farming
+  displayName: Farming
+  description: Working the soil and harvesting plants for food and raw materials. Every calorie spent tilling, sowing and harvesting teaches you.
+  icon: {fileID: 2800000, guid: fc8ae84c7fdfe1b4795360c467784bdf, type: 3}
+  prerequisites: []
+  unlocks:
+  - context: farm:sow
+    tool: 0
+  xpContexts:
+  - farm
+  pointsPerTier: 8
+  tiers:
+  - name: Feeding the people
+    description: A few furrows by the house. You learn to sow, to tend and to bring the harvest in without wasting it.
+    xpQuota: 100
+    upgrades:
+    - id: calories
+      name: Calorie cost
+      icon: {fileID: 2800000, guid: fc8ae84c7fdfe1b4795360c467784bdf, type: 3}
+      tags: []
+      description: 'Tilling, sowing, harvesting and cutting crops burn fewer calories: 5 % fewer a step. You learn as much.'
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: cropWeight
+      name: Crop weight
+      icon: {fileID: 2800000, guid: a78234d639673d14d9cef12522fdbbd5, type: 3}
+      tags: []
+      description: 'The crops you carry weigh less: 5 % lighter a step.'
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: yield
+      name: Crop yield
+      icon: {fileID: 2800000, guid: b17c74af5b8f7224fb36d1b15a0e317f, type: 3}
+      tags: []
+      description: 'Each harvest gives more of its crop: 5 % more a step.'
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:harvest
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:harvest
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:harvest
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:harvest
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:harvest
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: seeds
+      name: Seed gathering
+      icon: {fileID: 2800000, guid: d575674602e333e4e96e5e1c62f3a1a0, type: 3}
+      tags: []
+      description: 'Crops rarely give viable seeds (one in five). Your harvests give more of them: 15, 30, then 50 % more chance for each seed.'
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 10
+          context: farm:seeds
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 10
+          context: farm:seeds
+          value: 30
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 10
+          context: farm:seeds
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+  - name: Reading the land
+    description: You feel when the ground is wet enough, and you keep the best of each crop for the next sowing.
+    xpQuota: 250
+    upgrades:
+    - id: calories2
+      name: Calorie cost II
+      icon: {fileID: 2800000, guid: fc8ae84c7fdfe1b4795360c467784bdf, type: 3}
+      tags: []
+      description: Working the land burns 32 %, then 40 % fewer calories.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - calories
+      replaces: calories
+      hidden: 0
+      locked: 0
+    - id: cropWeight2
+      name: Crop weight II
+      icon: {fileID: 2800000, guid: a78234d639673d14d9cef12522fdbbd5, type: 3}
+      tags: []
+      description: The crops you carry weigh 32 %, then 40 % less.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - cropWeight
+      replaces: cropWeight
+      hidden: 0
+      locked: 0
+    - id: makeSeeds
+      name: Seed making
+      icon: {fileID: 2800000, guid: 6b4497241d8f59b44b65d6fb7147cb70, type: 3}
+      tags: []
+      description: 'You know how to draw seeds from a crop: two seeds from one, crafted from your bag.'
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: farming.makeSeeds
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: humidity
+      name: Humidity
+      icon: {fileID: 2800000, guid: 44f69d7e381461d4b861b8f1fe90e451, type: 3}
+      tags: []
+      description: The map shows how wet the land is (Tab), and the humidity under the pointer.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: farming.humidity
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+  - name: The grower's eye
+    description: You choose what you grow best, and a glance tells you how far a plant has come.
+    xpQuota: 500
+    upgrades:
+    - id: specialist
+      name: Specialist
+      icon: {fileID: 2800000, guid: b17c74af5b8f7224fb36d1b15a0e317f, type: 3}
+      tags: []
+      description: 'Your crop of choice: one family, as you choose.'
+      technicalDescription: 
+      cost: 2
+      steps: []
+      choices:
+      - id: cereal
+        name: Cereal expert
+        icon: {fileID: 2800000, guid: b17c74af5b8f7224fb36d1b15a0e317f, type: 3}
+        description: Each harvest of oats, wheat, maize, rice or sunflowers gives one more of its crop.
+        bonuses:
+        - kind: 1
+          context: farm:harvest:cereal
+          value: 1
+          formula: 
+      - id: fruit
+        name: Fruit expert
+        icon: {fileID: 2800000, guid: c9dc8c77a503c2e4ea4f8435d20d39e9, type: 3}
+        description: Each harvest of fruit (berries, grapes, tomatoes, prickly pears and the fruit trees' fruit) gives one more.
+        bonuses:
+        - kind: 1
+          context: farm:harvest:fruit
+          value: 1
+          formula: 
+      - id: vegetable
+        name: Vegetable expert
+        icon: {fileID: 2800000, guid: 90c5ade3968170f429c2f5c03b813c25, type: 3}
+        description: Each harvest of beets, carrots, potatoes, cabbages, beans, butternuts or mushrooms gives one more of its crop.
+        bonuses:
+        - kind: 1
+          context: farm:harvest:vegetable
+          value: 1
+          formula: 
+      maxChoices: 1
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: identify
+      name: Identify the good grain
+      icon: {fileID: 2800000, guid: 0149cda14e58c1c4fb41df2db0eda053, type: 3}
+      tags: []
+      description: Tells a viable seed from a barren one before it is sown.
+      technicalDescription: 
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses: []
+      choices: []
+      maxChoices: 0
+      requires:
+      - makeSeeds
+      replaces: 
+      hidden: 0
+      locked: 1
+    - id: growthStage
+      name: Growth stage
+      icon: {fileID: 2800000, guid: 26f0d08e94141784abe6675a025f4a4c, type: 3}
+      tags: []
+      description: Aiming at a plant tells how far it has grown, and a crop how far it has ripened.
+      technicalDescription: 
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: farming.growthStage
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+  - name: Rich harvests
+    description: Your fields feed a village. You know which soil is rich, and your furrows outlast the harvest.
+    xpQuota: 1000
+    upgrades:
+    - id: calories3
+      name: Calorie cost III
+      icon: {fileID: 2800000, guid: fc8ae84c7fdfe1b4795360c467784bdf, type: 3}
+      tags: []
+      description: Working the land burns half the calories.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: farm
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - calories2
+      replaces: calories2
+      hidden: 0
+      locked: 0
+    - id: cropWeight3
+      name: Crop weight III
+      icon: {fileID: 2800000, guid: a78234d639673d14d9cef12522fdbbd5, type: 3}
+      tags: []
+      description: The crops you carry weigh half as much.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: produce
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - cropWeight2
+      replaces: cropWeight2
+      hidden: 0
+      locked: 0
+    - id: fertility
+      name: Fertility
+      icon: {fileID: 2800000, guid: d0660b6bf9f03914f8656e731c96dae3, type: 3}
+      tags: []
+      description: 'The map shows the soil''s nutrients: nitrogen, phosphorus and potassium.'
+      technicalDescription: 
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: farming.fertility
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: harvester
+      name: Harvester
+      icon: {fileID: 2800000, guid: 828510f6721a2a544b1080b9181b0d6c, type: 3}
+      tags: []
+      description: 'Tilled soil turns back to dirt when a crop is pulled up. With this, it may stay tilled: 10, 25, then 50 % of the time.'
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 10
+          context: farm:keepTilled
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 10
+          context: farm:keepTilled
+          value: 25
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 10
+          context: farm:keepTilled
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+  - name: Master of the fields
+    description: 'Generations of seeds chosen by your hand: your crops are your own.'
+    xpQuota: 2000
+    upgrades:
+    - id: expert
+      name: Expert
+      icon: {fileID: 2800000, guid: 35b578f01ea7d174095e80d4609fec7e, type: 3}
+      tags: []
+      description: Raises crop yields further than your last tier.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:expert
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:expert
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:expert
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:expert
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: farm:expert
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 1
+    - id: selection
+      name: Selection
+      icon: {fileID: 2800000, guid: 24322c17efe44db43b24256b0483fecc, type: 3}
+      tags: []
+      description: Picks the best plants for seed, to grow better crops.
+      technicalDescription: 
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses: []
+      choices: []
+      maxChoices: 0
+      requires:
+      - identify
+      replaces: 
+      hidden: 0
+      locked: 1

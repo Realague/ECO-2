@@ -19,13 +19,95 @@ namespace Voxel.Core
         public const int Butternut = 25;
         public const int Rice = 26;
         public const int Mushroom = 27;
+        public const int Strawberry = 28;
+        public const int Tomato = 29;
+        public const int Grapevine = 30;
+        public const int Cotton = 31;
+        public const int PricklyPear = 32;
+        public const int AppleTree = 33;
+        public const int CherryTree = 34;
+        public const int LemonTree = 35;
+        public const int OrangeTree = 36;
+        public const int BananaTree = 37;
+        public const int CacaoTree = 38;
+        public const int CoffeeShrub = 39;
+        public const int MangoTree = 40;
+        public const int DatePalm = 41;
+
+        // Every crop: the species from First to Last.
+        public const int First = Oat;
+        public const int Last = DatePalm;
+        public const int Count = Last - First + 1;
+
+        public static bool IsCrop(int speciesIndex) => speciesIndex >= First && speciesIndex <= Last;
 
         // The asset name each index must have.
         public static readonly IReadOnlyList<(int Index, string Asset)> Expected = new[]
         {
             (Oat, "Oat"), (Wheat, "Wheat"), (Beet, "Beet"), (Carrot, "Carrot"), (Potato, "Potato"), (Cabbage, "Cabbage"),
-            (Maize, "Maize"), (Sunflower, "Sunflower"), (Bean, "Bean"), (Butternut, "Butternut"), (Rice, "Rice"), (Mushroom, "Mushroom")
+            (Maize, "Maize"), (Sunflower, "Sunflower"), (Bean, "Bean"), (Butternut, "Butternut"), (Rice, "Rice"), (Mushroom, "Mushroom"),
+            (Strawberry, "Strawberry"), (Tomato, "Tomato"), (Grapevine, "Grapevine"), (Cotton, "Cotton"), (PricklyPear, "PricklyPear"),
+            (AppleTree, "AppleTree"), (CherryTree, "CherryTree"), (LemonTree, "LemonTree"), (OrangeTree, "OrangeTree"),
+            (BananaTree, "BananaTree"), (CacaoTree, "CacaoTree"), (CoffeeShrub, "CoffeeShrub"), (MangoTree, "MangoTree"), (DatePalm, "DatePalm")
         };
+
+        // Which family a crop belongs to, for Farming's specialists; Other for cotton, coffee and
+        // anything that is not a crop.
+        public static CropFamily FamilyOf(int speciesIndex)
+        {
+            switch (speciesIndex)
+            {
+                case Oat:
+                case Wheat:
+                case Maize:
+                case Rice:
+                case Sunflower:
+                    return CropFamily.Cereal;
+                case Beet:
+                case Carrot:
+                case Potato:
+                case Cabbage:
+                case Bean:
+                case Butternut:
+                case Mushroom:
+                    return CropFamily.Vegetable;
+                case Strawberry:
+                case Tomato:
+                case Grapevine:
+                case PricklyPear:
+                case AppleTree:
+                case CherryTree:
+                case LemonTree:
+                case OrangeTree:
+                case BananaTree:
+                case CacaoTree:
+                case MangoTree:
+                case DatePalm:
+                    return CropFamily.Fruit;
+                default:
+                    return CropFamily.Other;
+            }
+        }
+
+        // A family's word in skill contexts (farm:harvest:cereal:Wheat).
+        public static string FamilyName(int speciesIndex)
+        {
+            switch (FamilyOf(speciesIndex))
+            {
+                case CropFamily.Cereal: return "cereal";
+                case CropFamily.Fruit: return "fruit";
+                case CropFamily.Vegetable: return "vegetable";
+                default: return "other";
+            }
+        }
+    }
+
+    public enum CropFamily : byte
+    {
+        Other,
+        Cereal,
+        Fruit,
+        Vegetable
     }
 
     // How a dish's icon is drawn (ItemIconBuilder): pieces of its main crop on a plate, a flat bread,

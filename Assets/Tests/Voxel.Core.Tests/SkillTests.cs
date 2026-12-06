@@ -151,6 +151,74 @@ namespace Voxel.Core.Tests
             Assert.IsFalse(SkillBonuses.Has(catalog, state, SkillBonusKind.Interaction, SkillInteractions.Tracker));
         }
 
+        // Farming: sowing a crop unlocks it, tilling and harvesting teach it; its specialist gives one
+        // more crop of its own family only; its chances add up; an upgrade still to come is shown but
+        // never bought.
+        [Test]
+        public void Farming_UnlocksBySowing_ItsSpecialistKeepsToItsFamily_AndLockedUpgradesAreRefused()
+        {
+            var tiers = new TierDefinition[SkillDefinition.TierCount];
+            for (int t = 0; t < tiers.Length; t++) tiers[t] = new TierDefinition { Name = "T" + (t + 1), XpQuota = 100f, Upgrades = new UpgradeDefinition[0] };
+            tiers[0].Upgrades = new[]
+            {
+                Single("yield", SkillBonusKind.YieldPercent, SkillContext.Of(SkillContext.Farm, SkillContext.Harvest), 10),
+                Single("seeds", SkillBonusKind.ChancePercent, SkillContext.Of(SkillContext.Farm, SkillContext.Seeds), 15),
+                Single("calories", SkillBonusKind.CaloriePercent, SkillContext.Farm, 20),
+                new UpgradeDefinition
+                {
+                    Id = "specialist",
+                    MaxChoices = 1,
+                    Choices = new[]
+                    {
+                        new UpgradeChoice { Id = "cereal", Bonuses = new[] { new SkillBonus { Kind = SkillBonusKind.YieldFlat, Context = "farm:harvest:cereal", Value = 1 } } },
+                        new UpgradeChoice { Id = "fruit", Bonuses = new[] { new SkillBonus { Kind = SkillBonusKind.YieldFlat, Context = "farm:harvest:fruit", Value = 1 } } }
+                    }
+                },
+                new UpgradeDefinition { Id = "selection", Locked = true, Cost = 0 }
+            };
+            SkillDefinition skill = new SkillDefinition
+            {
+                Id = "farming",
+                Name = "Farming",
+                Unlocks = new[] { new SkillUnlock { Context = SkillContext.Of(SkillContext.Farm, SkillContext.Sow) } },
+                XpContexts = new[] { SkillContext.Farm },
+                PointsPerTier = 8,
+                Tiers = tiers
+            }.Seal();
+            CollectionAssert.IsEmpty(SkillCatalog.Validate(new[] { skill }), "a locked upgrade needs no steps");
+
+            SkillCatalog catalog = CatalogOf(skill);
+            var state = new SkillState();
+            string wheat = SkillContext.OfCrop(SkillContext.Harvest, CropSpecies.Wheat, "Wheat");
+            string apple = SkillContext.OfCrop(SkillContext.Harvest, CropSpecies.AppleTree, "AppleTree");
+            Assert.AreEqual("farm:harvest:cereal:Wheat", wheat);
+
+            Assert.IsFalse(SkillRules.Practise(catalog, state, SkillContext.Till, 2f, Items.Hoe), "tilling does not unlock it");
+            Assert.IsTrue(SkillRules.Practise(catalog, state, SkillContext.OfCrop(SkillContext.Sow, CropSpecies.Wheat, "Wheat"), 1f, Items.None));
+            state.TryGet("farming", out SkillProgress progress);
+            SkillRules.Practise(catalog, state, SkillContext.Till, 2f, Items.Hoe);
+            SkillRules.Practise(catalog, state, wheat, 97f, Items.Scythe);
+            Assert.AreEqual(100f, progress.Xp, 1e-4f, "sowing, tilling and harvesting teach it");
+
+            foreach (string upgrade in new[] { "yield", "seeds", "calories" })
+            {
+                Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, upgrade), upgrade);
+            }
+
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "specialist", 0));
+            Assert.AreEqual(SkillRefusal.Complete, SkillRules.CanBuy(skill, progress, "specialist", 1), "one specialty only");
+            Assert.AreEqual(SkillRefusal.Locked, SkillRules.CanBuy(skill, progress, "selection"), "shown but not available yet");
+            Assert.AreEqual(SkillRefusal.Locked, SkillRules.Buy(skill, progress, "selection"));
+
+            Assert.AreEqual(10, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldPercent, wheat), 1e-9);
+            Assert.AreEqual(1, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldFlat, wheat), 1e-9, "a cereal");
+            Assert.AreEqual(0, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldFlat, apple), 1e-9, "not a fruit");
+            Assert.AreEqual(0, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldPercent, SkillContext.OfCrop(SkillContext.Seeds, CropSpecies.Wheat, "Wheat")), 1e-9, "the yield is not the seeds'");
+            Assert.AreEqual(15, SkillBonuses.Total(catalog, state, SkillBonusKind.ChancePercent, SkillContext.OfCrop(SkillContext.Seeds, CropSpecies.Wheat, "Wheat")), 1e-9);
+            Assert.AreEqual(20, SkillBonuses.Total(catalog, state, SkillBonusKind.CaloriePercent, SkillContext.Till), 1e-9, "tilling is farming");
+            Assert.AreEqual(0, SkillBonuses.Total(catalog, state, SkillBonusKind.ChancePercent, SkillContext.KeepTilled), 1e-9);
+        }
+
         [Test]
         public void Points_ComeAQuarterAtATime_AndTiersOpenByQuota()
         {

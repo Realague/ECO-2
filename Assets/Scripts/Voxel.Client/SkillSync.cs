@@ -140,6 +140,18 @@ namespace Voxel.Client
 
         public float LocalCarcassWeightFactor => (float)SkillBonuses.Factor(LocalBonus(SkillBonusKind.WeightPercent, SkillContext.Carcass));
 
+        // What a player's skills take off the weight of crops (Farming), as a factor.
+        public float ProduceWeightFactor(ulong clientId) => (float)SkillBonuses.Factor(Bonus(clientId, SkillBonusKind.WeightPercent, SkillContext.Produce));
+
+        public float LocalProduceWeightFactor => (float)SkillBonuses.Factor(LocalBonus(SkillBonusKind.WeightPercent, SkillContext.Produce));
+
+        // What a player's skills take off the calories an action of this context burns, as a factor.
+        public float CalorieFactor(ulong clientId, string context) => (float)SkillBonuses.Factor(Bonus(clientId, SkillBonusKind.CaloriePercent, context));
+
+        // A chance raised by a player's skills (ChancePercent, points of percent), within 0 and 1.
+        public float Chance(ulong clientId, float baseChance, string context) =>
+            Math.Max(0f, Math.Min(1f, baseChance + (float)Bonus(clientId, SkillBonusKind.ChancePercent, context) / 100f));
+
         private bool StateOf(ulong clientId, out SkillState state)
         {
             state = null;
@@ -498,6 +510,7 @@ namespace Voxel.Client
                 case SkillRefusal.ChoiceTaken: return "Already chosen";
                 case SkillRefusal.NoChoice: return "Choose an option";
                 case SkillRefusal.NotEnoughPoints: return "Not enough skill points";
+                case SkillRefusal.Locked: return "Not available yet";
                 default: return "You can't buy that";
             }
         }

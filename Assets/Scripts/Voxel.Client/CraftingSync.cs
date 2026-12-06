@@ -88,6 +88,7 @@ namespace Voxel.Client
                 case CraftRefusal.Busy: return "Already crafting";
                 case CraftRefusal.TooHungry: return InventorySync.TooHungryMessage;
                 case CraftRefusal.QueueFull: return "The queue is full";
+                case CraftRefusal.Locked: return "You don't know how to make that";
                 default: return "You can't craft that";
             }
         }
@@ -142,6 +143,7 @@ namespace Voxel.Client
         public CraftRefusal LocalCheck(int recipeIndex, IReadOnlyList<int> choices, int count)
         {
             if (!Recipes.TryGet(recipeIndex, out Recipe recipe) || count < 1 || count > CraftQueue.MaxCount) return CraftRefusal.Unknown;
+            if (!KnowsLocally(recipe)) return CraftRefusal.Locked;
             if (IsFull) return CraftRefusal.QueueFull;
 
             for (int i = 0; choices != null && i < choices.Count && i < recipe.Ingredients.Count; i++)
@@ -152,6 +154,15 @@ namespace Voxel.Client
 
             return CraftRefusal.None;
         }
+
+        // Whether the local player knows a recipe: one that needs a skill only with it (the recipe
+        // list shows no other).
+        public bool KnowsLocally(Recipe recipe) =>
+            string.IsNullOrEmpty(recipe.RequiredInteraction) || (skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, recipe.RequiredInteraction));
+
+        // Server side: the same for a player.
+        private bool Knows(ulong clientId, Recipe recipe) =>
+            string.IsNullOrEmpty(recipe.RequiredInteraction) || (skillSync != null && skillSync.Has(clientId, SkillBonusKind.Interaction, recipe.RequiredInteraction));
 
         public void RequestQueue(int recipeIndex, IReadOnlyList<int> choices, int count)
         {
@@ -247,6 +258,7 @@ namespace Voxel.Client
         private CraftRefusal CheckOrder(ulong clientId, PlayerState state, CraftOrder order)
         {
             if (state.Stomach.IsStarving) return CraftRefusal.TooHungry;
+            if (!Knows(clientId, Recipes.All[order.Recipe])) return CraftRefusal.Locked;
 
             return Recipes.Check(state.Inventory, Recipes.All[order.Recipe], order.Choices, inventorySync.CarriedWeights(clientId));
         }
@@ -256,6 +268,7 @@ namespace Voxel.Client
         {
             Recipe recipe = Recipes.All[order.Recipe];
             bool had = state.Inventory.Has(recipe.Output);
+            if (!Knows(clientId, recipe)) return CraftRefusal.Locked;
             CraftRefusal refusal = state.Stomach.IsStarving ? CraftRefusal.TooHungry : Recipes.TryCraft(state.Inventory, recipe, order.Choices, inventorySync.CarriedWeights(clientId));
             if (refusal != CraftRefusal.None) return refusal;
 
@@ -270,6 +283,11 @@ namespace Voxel.Client
         private void Queue(ulong clientId, int recipeIndex, int[] choices, int count)
         {
             if (!registry.TryGetState(clientId, out _)) return;
+            if (Recipes.TryGet(recipeIndex, out Recipe recipe) && !Knows(clientId, recipe))
+            {
+                Refuse(clientId, CraftRefusal.Locked);
+                return;
+            }
 
             if (!players.TryGetValue(clientId, out Player player))
             {

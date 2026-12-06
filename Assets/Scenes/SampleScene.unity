@@ -811,6 +811,7 @@ MonoBehaviour:
   inventorySync: {fileID: 490447450}
   logSync: {fileID: 490447456}
   skillSync: {fileID: 490447462}
+  hungerSync: {fileID: 490447454}
   worldSync: {fileID: 490447447}
   claimSync: {fileID: 490447459}
   speciesAssets:
@@ -1109,6 +1110,7 @@ MonoBehaviour:
   skillAssets:
   - {fileID: 11400000, guid: b07b63a99cdac8b4f9f4c0f16303ae8f, type: 2}
   - {fileID: 11400000, guid: 46239562c62253c4f851049519e97dd1, type: 2}
+  - {fileID: 11400000, guid: efdb3b27c627bc347962a3654d68e392, type: 2}
 --- !u!114 &490447463
 MonoBehaviour:
   m_ObjectHideFlags: 0

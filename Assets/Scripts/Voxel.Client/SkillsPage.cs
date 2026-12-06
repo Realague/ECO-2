@@ -425,10 +425,29 @@ namespace Voxel.Client
             card.EnableInClassList("skill-card--locked", !complete && refusal != SkillRefusal.None && refusal != SkillRefusal.NotEnoughPoints);
             card.EnableInClassList("skill-card--started", done > 0 && !complete);
             card.EnableInClassList("skill-card--complete", complete);
+            card.EnableInClassList("skill-card--soon", upgrade.Locked);
 
-            var rank = new Label(Loc.T("Rank {0}/{1}", done, count));
-            rank.AddToClassList("skill-card-rank");
-            body.Add(rank);
+            if (upgrade.Locked)
+            {
+                // Shown but not available yet: a padlock in place of its rank.
+                var soon = new VisualElement();
+                soon.AddToClassList("skill-card-soon");
+                var padlock = new VisualElement();
+                padlock.AddToClassList("icon");
+                padlock.AddToClassList("icon--lock");
+                padlock.AddToClassList("skill-card-soon-icon");
+                soon.Add(padlock);
+                var text = new Label(Loc.T("Not available yet"));
+                text.AddToClassList("skill-card-rank");
+                soon.Add(text);
+                body.Add(soon);
+            }
+            else
+            {
+                var rank = new Label(Loc.T("Rank {0}/{1}", done, count));
+                rank.AddToClassList("skill-card-rank");
+                body.Add(rank);
+            }
             if (single != null)
             {
                 var value = new Label(single);
@@ -441,7 +460,7 @@ namespace Voxel.Client
                 pips.AddToClassList("skill-pips");
                 for (int s = 0; s < count; s++)
                 {
-                    bool closed = upgrade.TierOf(s) > open;
+                    bool closed = upgrade.Locked || upgrade.TierOf(s) > open;
                     pips.Add(Pip(s < done, closed && s >= done, ValueOf(upgrade, s, false)));
                 }
 
@@ -465,6 +484,8 @@ namespace Voxel.Client
             UpgradeProgress bought = progress != null ? progress.Of(upgrade.Id) : default;
             var group = new VisualElement();
             group.AddToClassList("skill-group");
+            // As wide as its options need: a share of the row per option, beside one per single card.
+            group.style.flexGrow = Mathf.Max(1, upgrade.Choices.Length);
             group.EnableInClassList("skill-group--selected", upgrade.Id == selectedUpgrade);
             group.EnableInClassList("skill-group--started", bought.ChoiceCount > 0 && !SkillRules.IsComplete(upgrade, bought));
             group.EnableInClassList("skill-group--complete", SkillRules.IsComplete(upgrade, bought));
@@ -844,6 +865,7 @@ namespace Voxel.Client
                     case SkillBonusKind.CaloriePercent:
                     case SkillBonusKind.WeightPercent: return signed ? $"−{value} %" : $"{value}%";
                     case SkillBonusKind.FinishChancePercent: return signed ? $"{value} %" : $"{value}%";
+                    case SkillBonusKind.ChancePercent: return signed ? $"+{value} %" : $"{value}%";
                     case SkillBonusKind.YieldFlat: return $"+{value}";
                     case SkillBonusKind.TimeSeconds: return $"−{value} s";
                 }
@@ -867,6 +889,7 @@ namespace Voxel.Client
                 case SkillBonusKind.Recipe: return Loc.T("A new recipe");
                 case SkillBonusKind.FinishChancePercent: return Loc.T("{0} % chance a hit finishes it at once", value);
                 case SkillBonusKind.DamagePercent: return Loc.T("+{0} % damage", value);
+                case SkillBonusKind.ChancePercent: return Loc.T("+{0} % chance", value);
                 default: return null;
             }
         }
@@ -918,16 +941,28 @@ namespace Voxel.Client
         // The English name of an action context, for the unlocking condition.
         private static string ActionName(string context)
         {
-            string head = context?.Split(SkillContext.Separator)[0] ?? "";
+            string[] words = context?.Split(SkillContext.Separator) ?? new string[0];
+            string head = words.Length > 0 ? words[0] : "";
+            if (head == SkillContext.Farm && words.Length > 1)
+            {
+                switch (words[1])
+                {
+                    case SkillContext.Sow: return "sowing a crop";
+                    case SkillContext.Harvest: return "harvesting a crop";
+                    case "till": return "tilling";
+                    default: return "working the land";
+                }
+            }
+
             switch (head)
             {
+                case SkillContext.Hunt: return "shooting with a bow";
                 case SkillContext.Fell: return "felling a tree";
                 case SkillContext.Dig: return "digging";
                 case SkillContext.Mine: return "mining";
                 case SkillContext.Cut: return "cutting plants";
                 case SkillContext.Craft: return "crafting";
                 case SkillContext.Place: return "placing blocks";
-                case SkillContext.Till: return "tilling";
                 default: return context ?? "";
             }
         }

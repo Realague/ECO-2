@@ -18,5 +18,13 @@ namespace Voxel.Core
         public const string Stealth = "hunting.stealth";
         public const string Tracker = "hunting.tracker";
         public const string Scout = "hunting.scout";
+
+        // Farming: the holder crafts seeds from crops (MakeSeeds, Recipes.Seeds); the map shows the
+        // climate's humidity (Humidity) and the soil's nutrients (Fertility); the aiming label says how
+        // far a plant has grown and ripened (GrowthStage).
+        public const string MakeSeeds = "farming.makeSeeds";
+        public const string Humidity = "farming.humidity";
+        public const string Fertility = "farming.fertility";
+        public const string GrowthStage = "farming.growthStage";
     }
 }

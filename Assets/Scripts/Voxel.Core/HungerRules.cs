@@ -23,6 +23,10 @@ namespace Voxel.Core
 
         public const float PerTill = 2f;
 
+        // Sowing a crop's seed and harvesting a crop (EcosystemSync).
+        public const float PerSeedSown = 1f;
+        public const float PerHarvest = 1f;
+
         public const float PerBlockPlaced = 1f;
 
         // Picking up a piece of rubble (RubbleSync).

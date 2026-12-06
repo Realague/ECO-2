@@ -80,6 +80,22 @@ namespace Voxel.Core.Tests
             Assert.AreEqual(HungerRules.PerBowShot * 0.3f, HungerRules.PerShot(0f), 1e-6f, "never under a third");
         }
 
+        // Farming's crop weight lightens crops only, and keeps the other factors.
+        [Test]
+        public void AProduceFactor_LightensCropsOnly()
+        {
+            var weights = new ItemWeights(new[] { 0.2f }, new[] { 6f }, new[] { 0.8f });
+            ItemWeights lighter = weights.WithFactors(0.5f, 0.5f, 0.5f);
+
+            Assert.AreEqual(0.1f, lighter.Of(Items.Produce(0)), 1e-6f);
+            Assert.AreEqual(ItemWeights.Seed, lighter.Of(Items.Seed(0)), 1e-6f, "seeds as they were");
+            Assert.AreEqual(ItemWeights.Straw, lighter.Of(Items.Straw), 1e-6f, "straw as it was");
+            Assert.AreEqual(0.4f, lighter.Of(Items.WoodOf(0)), 1e-6f);
+            Assert.AreEqual(0.5f, lighter.WithFactors(1f, 1f).ProduceFactor, 1e-6f, "the two-factor form keeps it");
+            Assert.AreEqual(0.5f, lighter.WithWoodFactor(1f).ProduceFactor, 1e-6f);
+            Assert.AreSame(weights, weights.WithFactors(1f, 1f, 1f));
+        }
+
         [Test]
         public void Wood_StillGoesOnStockpiles()
         {

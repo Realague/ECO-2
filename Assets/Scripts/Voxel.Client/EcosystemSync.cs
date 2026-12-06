@@ -88,6 +88,7 @@ namespace Voxel.Client
         [SerializeField] private InventorySync inventorySync;
         [SerializeField] private LogSync logSync;
         [SerializeField] private SkillSync skillSync;
+        [SerializeField] private HungerSync hungerSync;
 
         // The world of this machine, on which the display works out the way each animal walks.
         [SerializeField] private WorldSync worldSync;
@@ -557,8 +558,23 @@ namespace Voxel.Client
             if (plant.Stump) name = stumpNames[plant.SpeciesIndex];
             else if (plant.Stage < Plant.StageCount - 1) name = youngPlantNames[plant.SpeciesIndex];
             else name = ripePlantNames[plant.SpeciesIndex][Mathf.Clamp(plant.RipeStage, 0, Plant.RipeStageCount)];
+
+            // Farming's "Growth stage": how far it has grown, then how far a crop has ripened.
+            if (!plant.Stump && skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, SkillInteractions.GrowthStage))
+            {
+                name += plant.Stage < Plant.StageCount - 1 || speciesAssets[plant.SpeciesIndex].Harvest == HarvestKind.None
+                    ? " · " + Loc.T("growth {0}/{1}", plant.Stage + 1, Plant.StageCount)
+                    : " · " + Loc.T("ripeness {0}/{1}", Mathf.Clamp(plant.RipeStage, 0, Plant.RipeStageCount), Plant.RipeStageCount);
+            }
+
             return true;
         }
+
+        // Whether the local player's skills let the map show the soil's nutrients and the climate's
+        // humidity (Farming's Fertility and Humidity).
+        public bool FertilityLocally => skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, SkillInteractions.Fertility);
+
+        public bool HumidityLocally => skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, SkillInteractions.Humidity);
 
         // Names shown when aiming, worked out once per language; a crop's name says how ripe it is. Not
         // kept across a script reload: the Editor would keep the flat arrays but not the jagged one.
@@ -909,7 +925,7 @@ namespace Voxel.Client
 
             if (ecosystem != null)
             {
-                Census = TakeCensus(kind, species, Census.Version + 1, ScoutsLocally);
+                Census = TakeCensus(kind, species, Census.Version + 1, ScoutsLocally, FertilityLocally);
                 return;
             }
 
@@ -925,10 +941,12 @@ namespace Voxel.Client
         public bool ScoutsLocally => skillSync != null && skillSync.LocalHas(SkillBonusKind.Interaction, SkillInteractions.Scout);
 
         // Server side: the counts of every species and the density grid of one. Without Hunting's Scout
-        // (seesAnimals false) the animals' counts are zeros and their grids are not drawn.
-        private SpeciesCensus TakeCensus(SpeciesCensus.Kind kind, int species, int version, bool seesAnimals)
+        // (seesAnimals false) the animals' counts are zeros and their grids are not drawn; without
+        // Farming's Fertility (seesSoil false) the soil's means are zeros and its grids are not drawn.
+        private SpeciesCensus TakeCensus(SpeciesCensus.Kind kind, int species, int version, bool seesAnimals, bool seesSoil)
         {
             if (!seesAnimals && kind == SpeciesCensus.Kind.Animal) kind = SpeciesCensus.Kind.None;
+            if (!seesSoil && kind == SpeciesCensus.Kind.Soil) kind = SpeciesCensus.Kind.None;
             var census = new SpeciesCensus
             {
                 PlantCounts = ecosystem.PlantCounts(),
@@ -938,7 +956,7 @@ namespace Voxel.Client
 
             for (int n = 0; n < Ecosystem.NutrientCount; n++)
             {
-                census.SoilMeans[n] = ecosystem.MeanSoil((Nutrient)n);
+                census.SoilMeans[n] = seesSoil ? ecosystem.MeanSoil((Nutrient)n) : 0f;
             }
 
             if (kind == SpeciesCensus.Kind.None) return census;
@@ -984,7 +1002,8 @@ namespace Voxel.Client
 
             lastCensus[senderId] = now;
             bool scout = skillSync != null && skillSync.Has(senderId, SkillBonusKind.Interaction, SkillInteractions.Scout);
-            SpeciesCensus census = TakeCensus((SpeciesCensus.Kind)kind, species, 0, scout);
+            bool fertility = skillSync != null && skillSync.Has(senderId, SkillBonusKind.Interaction, SkillInteractions.Fertility);
+            SpeciesCensus census = TakeCensus((SpeciesCensus.Kind)kind, species, 0, scout, fertility);
             int size = 4 * sizeof(int) + (census.PlantCounts.Length + census.AnimalCounts.Length) * sizeof(int)
                 + census.SoilMeans.Length * sizeof(float) + sizeof(byte) + 4 * sizeof(int) + census.Grid.Length;
             using (var writer = new FastBufferWriter(size, Allocator.Temp))
@@ -1163,15 +1182,20 @@ namespace Voxel.Client
 
             SpeciesAsset asset = speciesAssets[plant.SpeciesIndex];
             rewards.Clear();
+            bool farmed = IsFarmed(plant.SpeciesIndex);
             int seeds = MiningRules.SeedsFromFelling(plant.Growth >= 1f, UnityEngine.Random.value);
+            if (farmed) seeds = ViableSeeds(clientId, plant.SpeciesIndex, seeds);
             if (seeds > 0) rewards.Add((Items.Seed(plant.SpeciesIndex), seeds));
-            if (asset.Harvest != HarvestKind.None) AddCrop(plant.SpeciesIndex, plant.RipeStage, false);
+            if (asset.Harvest != HarvestKind.None) AddCrop(clientId, plant.SpeciesIndex, plant.RipeStage, false);
             GiveRewards(clientId);
 
             int wood = WoodOf(plant.SpeciesIndex, plant.Stage);
             if (wood <= 0)
             {
                 ecosystem.Remove(plantId);
+
+                // A crop cut or dug down is pulled up: its tilled soil turns back to dirt.
+                if (farmed) UntillUnder(clientId, plant.X, plant.Z);
                 return;
             }
 
@@ -1227,6 +1251,9 @@ namespace Voxel.Client
         {
             string name = speciesAssets[view.SpeciesIndex].name;
             if (view.Stump) return SkillContext.Of(SkillContext.Dig, SkillContext.Stump, name);
+
+            // A crop cut with a scythe or dug up with a shovel is farming (farm:cut:<species>).
+            if (IsFarmed(view.SpeciesIndex)) return SkillContext.Of(SkillContext.Farm, SkillContext.Cut, name);
 
             switch (FellingTool(view.SpeciesIndex))
             {
@@ -1317,22 +1344,66 @@ namespace Voxel.Client
             int tool = HarvestTool(plant.SpeciesIndex);
             if (tool != Items.None && !inventorySync.Owns(clientId, tool)) return false;
 
+            bool annual = speciesAssets[plant.SpeciesIndex].Harvest == HarvestKind.Annual;
             rewards.Clear();
-            AddCrop(plant.SpeciesIndex, plant.RipeStage, speciesAssets[plant.SpeciesIndex].Harvest == HarvestKind.Annual);
+            AddCrop(clientId, plant.SpeciesIndex, plant.RipeStage, annual);
             if (!inventorySync.CanReceiveAny(clientId, rewards) || !ecosystem.TryHarvest(plantId, out _)) return false;
 
             GiveRewards(clientId);
+
+            // The work burns its calories (fewer with Farming) and teaches Farming.
+            string context = SkillContext.OfCrop(SkillContext.Harvest, plant.SpeciesIndex, speciesAssets[plant.SpeciesIndex].name);
+            hungerSync?.BurnEffort(clientId, HungerRules.PerHarvest * (skillSync != null ? skillSync.CalorieFactor(clientId, context) : 1f));
+            skillSync?.Practise(clientId, context, HungerRules.PerHarvest, tool);
+
+            // An annual is pulled up: its tilled soil turns back to dirt.
+            if (annual) UntillUnder(clientId, plant.X, plant.Z);
             return true;
         }
 
-        // What a harvest at this stage of ripeness gives: a share of the crop and of the straw, and,
-        // with seeds, a share of an annual's seeds (none when picked unripe).
-        private void AddCrop(int speciesIndex, int ripeStage, bool withSeeds)
+        // What a harvest at this stage of ripeness gives: a share of the crop (more with Farming's crop
+        // yield and specialist) and of the straw, and, with seeds, a share of an annual's seeds (none
+        // when picked unripe), each viable only now and then (FarmingRules.BaseSeedChance).
+        private void AddCrop(ulong clientId, int speciesIndex, int ripeStage, bool withSeeds)
         {
             SpeciesAsset asset = speciesAssets[speciesIndex];
-            rewards.Add((Items.Produce(speciesIndex), CropYield.Share(asset.ProduceYield, ripeStage)));
+            rewards.Add((Items.Produce(speciesIndex), CropCount(clientId, speciesIndex, CropYield.Share(asset.ProduceYield, ripeStage))));
             rewards.Add((Items.Straw, CropYield.Share(asset.StrawYield, ripeStage)));
-            if (withSeeds) rewards.Add((Items.Seed(speciesIndex), CropYield.Seeds(asset.SeedYield, ripeStage)));
+            if (withSeeds) rewards.Add((Items.Seed(speciesIndex), ViableSeeds(clientId, speciesIndex, CropYield.Seeds(asset.SeedYield, ripeStage))));
+        }
+
+        // A crop's count with a player's Farming: n × (1 + crop yield) + a specialist's one more, only
+        // when it gives any.
+        private int CropCount(ulong clientId, int speciesIndex, int count)
+        {
+            if (count <= 0 || skillSync == null) return count;
+
+            string context = SkillContext.OfCrop(SkillContext.Harvest, speciesIndex, speciesAssets[speciesIndex].name);
+            return SkillBonuses.Yield(
+                count, skillSync.Bonus(clientId, SkillBonusKind.YieldPercent, context), skillSync.Bonus(clientId, SkillBonusKind.YieldFlat, context), UnityEngine.Random.value);
+        }
+
+        // How many of a crop's seeds are viable, each drawn at the player's chance.
+        private int ViableSeeds(ulong clientId, int speciesIndex, int seeds)
+        {
+            string context = SkillContext.OfCrop(SkillContext.Seeds, speciesIndex, speciesAssets[speciesIndex].name);
+            float chance = skillSync != null ? skillSync.Chance(clientId, FarmingRules.BaseSeedChance, context) : FarmingRules.BaseSeedChance;
+            return FarmingRules.ViableSeeds(seeds, chance, () => UnityEngine.Random.value);
+        }
+
+        // A crop (not a tree) the simulation knows: its seeds are rare, working it is Farming.
+        private bool IsFarmed(int speciesIndex) => CropSpecies.IsCrop(speciesIndex) && !IsTree(speciesIndex);
+
+        // Server side: a crop a player pulled up leaves its tilled soil dirt again, unless their
+        // Harvester skill keeps it tilled. The change goes through World.SetBlock, so it is sent.
+        private void UntillUnder(ulong clientId, int x, int z)
+        {
+            if (serverWorld == null || !IsTilled(serverWorld, x, z)) return;
+
+            float keep = skillSync != null ? skillSync.Chance(clientId, FarmingRules.BaseKeepTilledChance, SkillContext.KeepTilled) : FarmingRules.BaseKeepTilledChance;
+            if (FarmingRules.KeepsTilled(keep, UnityEngine.Random.value)) return;
+
+            serverWorld.SetBlock(new BlockPos(x, serverWorld.GetSurfaceHeight(x, z) - 1, z), Blocks.Dirt);
         }
 
         // Gives what fits; the rest is left behind.
@@ -1388,7 +1459,18 @@ namespace Voxel.Client
             // The natural rules without their draw: either it sprouts or the player is told why.
             PlantRefusal why = ecosystem.TryPlantByPlayer(speciesIndex, x, z);
             refusal = (SowRefusal)why;
-            return why == PlantRefusal.None;
+            if (why != PlantRefusal.None) return false;
+
+            // Sowing a crop burns its calories (fewer with Farming) and teaches Farming, which the first
+            // crop sown unlocks.
+            if (IsFarmed(speciesIndex))
+            {
+                string context = SkillContext.OfCrop(SkillContext.Sow, speciesIndex, speciesAssets[speciesIndex].name);
+                hungerSync?.BurnEffort(clientId, HungerRules.PerSeedSown * (skillSync != null ? skillSync.CalorieFactor(clientId, context) : 1f));
+                skillSync?.Practise(clientId, context, HungerRules.PerSeedSown, Items.None);
+            }
+
+            return true;
         }
 
         // A species that gives wood: its seeds are sown by anyone, straight into its ground.

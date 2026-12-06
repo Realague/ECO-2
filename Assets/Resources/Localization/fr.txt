@@ -928,3 +928,62 @@ Interaction hunting.scout: the map's animal layers and the minimap's animal dots
 Taxidermist	Taxidermiste
 To come: trophies.	À venir : les trophées.
 +{0} % damage	+{0} % de dégâts
+
+# Farming skill
+Farming	Agriculture
+Working the soil and harvesting plants for food and raw materials. Every calorie spent tilling, sowing and harvesting teaches you.	Cultiver les sols et récolter les plantes pour produire des denrées alimentaires et des matières premières. Chaque calorie dépensée à labourer, semer et récolter vous apprend.
+Feeding the people	Nourrir la population
+A few furrows by the house. You learn to sow, to tend and to bring the harvest in without wasting it.	Quelques sillons près de la maison. Vous apprenez à semer, à soigner et à rentrer la récolte sans rien gâcher.
+Tilling, sowing, harvesting and cutting crops burn fewer calories: 5 % fewer a step. You learn as much.	Labourer, semer, récolter et faucher les cultures brûle moins de calories : 5 % de moins par étape. Vous apprenez autant.
+Crop weight	Poids des récoltes
+The crops you carry weigh less: 5 % lighter a step.	Les récoltes que vous portez pèsent moins : 5 % de moins par étape.
+Crop yield	Rendement des récoltes
+Each harvest gives more of its crop: 5 % more a step.	Chaque récolte donne davantage : 5 % de plus par étape.
+Seed gathering	Obtenir des graines
+Crops rarely give viable seeds (one in five). Your harvests give more of them: 15, 30, then 50 % more chance for each seed.	Les cultures donnent rarement des graines viables (une sur cinq). Vos récoltes en donnent davantage : 15, 30 puis 50 % de chances en plus pour chaque graine.
+Reading the land	Lire la terre
+You feel when the ground is wet enough, and you keep the best of each crop for the next sowing.	Vous sentez quand la terre est assez humide, et vous gardez le meilleur de chaque récolte pour les prochains semis.
+Working the land burns 32 %, then 40 % fewer calories.	Travailler la terre brûle 32 %, puis 40 % de calories en moins.
+Crop weight II	Poids des récoltes II
+The crops you carry weigh 32 %, then 40 % less.	Les récoltes que vous portez pèsent 32 %, puis 40 % de moins.
+Seed making	Fabriquer des graines
+You know how to draw seeds from a crop: two seeds from one, crafted from your bag.	Vous savez tirer des graines d'une récolte : deux graines pour une, fabriquées depuis votre sac.
+Humidity	Humidité
+The map shows how wet the land is (Tab), and the humidity under the pointer.	La carte montre l'humidité des terres (Tab), et l'humidité sous le pointeur.
+The grower's eye	L'œil du cultivateur
+You choose what you grow best, and a glance tells you how far a plant has come.	Vous choisissez ce que vous cultivez le mieux, et un coup d'œil vous dit où en est une plante.
+Your crop of choice: one family, as you choose.	Votre culture de prédilection : une famille, à votre choix.
+Cereal expert	Expert en céréales
+Each harvest of oats, wheat, maize, rice or sunflowers gives one more of its crop.	Chaque récolte d'avoine, de blé, de maïs, de riz ou de tournesol donne une récolte de plus.
+Fruit expert	Expert en fruits
+Each harvest of fruit (berries, grapes, tomatoes, prickly pears and the fruit trees' fruit) gives one more.	Chaque récolte de fruits (fraises, raisin, tomates, figues de Barbarie et fruits des arbres fruitiers) en donne un de plus.
+Vegetable expert	Expert en légumes
+Each harvest of beets, carrots, potatoes, cabbages, beans, butternuts or mushrooms gives one more of its crop.	Chaque récolte de betteraves, carottes, pommes de terre, choux, haricots, courges ou champignons donne une récolte de plus.
+Identify the good grain	Identifier le bon grain
+Growth stage	Stade de pousse
+Aiming at a plant tells how far it has grown, and a crop how far it has ripened.	Viser une plante indique où en est sa pousse, et une culture où en est sa maturité.
+Rich harvests	Des récoltes abondantes
+Your fields feed a village. You know which soil is rich, and your furrows outlast the harvest.	Vos champs nourrissent un village. Vous savez quelle terre est riche, et vos sillons survivent à la récolte.
+Working the land burns half the calories.	Travailler la terre brûle moitié moins de calories.
+Crop weight III	Poids des récoltes III
+The crops you carry weigh half as much.	Les récoltes que vous portez pèsent moitié moins.
+Fertility	Fertilité
+The map shows the soil's nutrients: nitrogen, phosphorus and potassium.	La carte montre les nutriments du sol : azote, phosphore et potassium.
+Harvester	Récolteur
+Tilled soil turns back to dirt when a crop is pulled up. With this, it may stay tilled: 10, 25, then 50 % of the time.	La terre labourée redevient de la terre quand une culture est arrachée. Avec ceci, elle peut rester labourée : 10, 25, puis 50 % du temps.
+Master of the fields	Maître des champs
+Generations of seeds chosen by your hand: your crops are your own.	Des générations de graines choisies de votre main : vos cultures sont les vôtres.
+Expert	Expert
+Selection	Sélection
+Not available yet	Pas encore disponible
+You don't know how to make that	Vous ne savez pas fabriquer ça
++{0} % chance	+{0} % de chances
+growth {0}/{1}	pousse {0}/{1}
+ripeness {0}/{1}	maturité {0}/{1}
+sowing a crop	semant une culture
+harvesting a crop	récoltant une culture
+working the land	travaillant la terre
+shooting with a bow	tirant à l'arc
+Tells a viable seed from a barren one before it is sown.	Distingue une graine viable d'une graine stérile avant de la semer.
+Raises crop yields further than your last tier.	Augmente les récoltes au-delà de votre dernier palier.
+Picks the best plants for seed, to grow better crops.	Choisit les meilleures plantes comme semences, pour de meilleures cultures.

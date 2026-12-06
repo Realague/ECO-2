@@ -23,7 +23,10 @@ namespace Voxel.Core
         Busy,
         TooHungry,
         Unknown,
-        QueueFull
+        QueueFull,
+
+        // The recipe needs a skill the player does not have (Recipe.RequiredInteraction).
+        Locked
     }
 
     public readonly struct Ingredient
@@ -86,6 +89,15 @@ namespace Voxel.Core
         public float Seconds { get; }
         public float Calories { get; }
         public IReadOnlyList<Ingredient> Ingredients { get; }
+
+        // The skill interaction a player needs to craft it (SkillInteractions), empty for everyone.
+        public string RequiredInteraction { get; private set; } = "";
+
+        public Recipe Requiring(string interaction)
+        {
+            RequiredInteraction = interaction ?? "";
+            return this;
+        }
     }
 
     // What players craft from their bag (CraftingSync): the basic tools, arrows, torches, storage and
@@ -96,7 +108,27 @@ namespace Voxel.Core
     // chosen item must cover the whole count by itself). A recipe's index travels on the network.
     public static class Recipes
     {
-        public static readonly IReadOnlyList<Recipe> All = new[]
+        public static readonly IReadOnlyList<Recipe> All = BagRecipes();
+
+        // Where the seed recipes start in All: after the tools and stations, whose indices stay.
+        public const int FirstSeedRecipe = 14;
+
+        // Seeds made from a crop by Farming's "Seed making": 2 seeds from one of its crop.
+        public const int SeedsPerCrop = 2;
+
+        private static Recipe[] BagRecipes()
+        {
+            var recipes = new List<Recipe>(BaseRecipes());
+            for (int species = CropSpecies.First; species <= CropSpecies.Last; species++)
+            {
+                recipes.Add(new Recipe(Items.Seed(species), SeedsPerCrop, 2f, 10f, new Ingredient(Items.Produce(species), 1)).Requiring(SkillInteractions.MakeSeeds));
+            }
+
+            return recipes.ToArray();
+        }
+
+        // The tools, storage and stations (a method: All, declared above, is filled in from it).
+        private static Recipe[] BaseRecipes() => new[]
         {
             new Recipe(Items.Shovel, 1, 3f, 125f, new Ingredient(IngredientGroup.Wood, 6), new Ingredient(IngredientGroup.Stone, 3)),
             new Recipe(Items.Pickaxe, 1, 4f, 150f, new Ingredient(IngredientGroup.Wood, 6), new Ingredient(IngredientGroup.Stone, 9)),

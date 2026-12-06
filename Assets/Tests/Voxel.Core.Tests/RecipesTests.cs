@@ -52,6 +52,37 @@ namespace Voxel.Core.Tests
             Assert.Less(Recipes.All.Count, 255, "an index travels as a byte, 255 meaning none");
         }
 
+        // Farming's "Seed making": two seeds from one crop, for every crop, after the recipes that were
+        // there before (their indices travel and stay), only for players with the skill.
+        [Test]
+        public void SeedRecipes_MakeTwoSeedsFromACrop_ForEveryCrop_AfterTheOthers()
+        {
+            Assert.AreEqual(Items.Hammer, Recipes.All[Recipes.FirstSeedRecipe - 1].Output, "the recipes before keep their indices");
+            Assert.AreEqual(Recipes.FirstSeedRecipe + CropSpecies.Count, Recipes.All.Count);
+            for (int n = 0; n < Recipes.FirstSeedRecipe; n++)
+            {
+                Assert.AreEqual("", Recipes.All[n].RequiredInteraction, "everyone crafts the tools");
+            }
+
+            for (int species = CropSpecies.First; species <= CropSpecies.Last; species++)
+            {
+                Recipe recipe = Recipes.All[Recipes.FirstSeedRecipe + species - CropSpecies.First];
+                Assert.AreEqual(Items.Seed(species), recipe.Output);
+                Assert.AreEqual(Recipes.SeedsPerCrop, recipe.OutputCount);
+                Assert.AreEqual(1, recipe.Ingredients.Count);
+                Assert.AreEqual(Items.Produce(species), recipe.Ingredients[0].Item);
+                Assert.AreEqual(1, recipe.Ingredients[0].Count);
+                Assert.AreEqual(SkillInteractions.MakeSeeds, recipe.RequiredInteraction);
+            }
+
+            var bag = new Inventory();
+            bag.Add(Items.Produce(CropSpecies.Wheat), 1);
+            Recipe wheat = Recipes.All[Recipes.FirstSeedRecipe + CropSpecies.Wheat - CropSpecies.First];
+            Assert.AreEqual(CraftRefusal.None, Recipes.TryCraft(bag, wheat, null, new ItemWeights(new float[CropSpecies.Last + 1])));
+            Assert.AreEqual(2, bag.Count(Items.Seed(CropSpecies.Wheat)));
+            Assert.AreEqual(0, bag.Count(Items.Produce(CropSpecies.Wheat)));
+        }
+
         [Test]
         public void Check_SaysWhatIsMissing_ThenAllows()
         {

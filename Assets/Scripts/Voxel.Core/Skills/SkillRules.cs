@@ -16,7 +16,10 @@ namespace Voxel.Core
         Complete,
         ChoiceTaken,
         NoChoice,
-        NotEnoughPoints
+        NotEnoughPoints,
+
+        // Shown but not available yet (UpgradeDefinition.Locked).
+        Locked
     }
 
     // How a player progresses in skills: experience opens tiers, each quarter of an open tier gives
@@ -88,6 +91,7 @@ namespace Voxel.Core
             if (!skill.TryGetUpgrade(upgradeId, out UpgradeDefinition upgrade)) return SkillRefusal.UnknownUpgrade;
             if (progress == null || !progress.Unlocked) return SkillRefusal.SkillLocked;
             if (upgrade.Hidden) return SkillRefusal.Hidden;
+            if (upgrade.Locked) return SkillRefusal.Locked;
 
             UpgradeProgress bought = progress.Of(upgrade.Id);
             if (IsComplete(upgrade, bought)) return SkillRefusal.Complete;

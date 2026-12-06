@@ -39,13 +39,31 @@ namespace Voxel.Core
         public const string Hunt = "hunt";
         public const string Shoot = "shoot";
 
-        // Placing a block (place:<block type>) and tilling (till).
+        // Placing a block (place:<block type>).
         public const string Place = "place";
-        public const string Till = "till";
+
+        // Working the land (Farming): tilling (farm:till), sowing a crop (farm:sow:<family>:<species>),
+        // harvesting it (farm:harvest:<family>:<species>), cutting or digging one down
+        // (farm:cut:<species>); and two chances: a crop's seeds being viable
+        // (farm:seeds:<family>:<species>), tilled soil staying tilled once a crop is pulled up
+        // (farm:keepTilled). Families are CropSpecies.FamilyName.
+        public const string Farm = "farm";
+        public const string Till = "farm:till";
+        public const string Sow = "sow";
+        public const string Harvest = "harvest";
+        public const string Seeds = "seeds";
+        public const string KeepTilled = "farm:keepTilled";
+
+        // What weighs: crops (produce:<species>).
+        public const string Produce = "produce";
 
         public static string Of(string a, string b) => a + Separator + b;
 
         public static string Of(string a, string b, string c) => a + Separator + b + Separator + c;
+
+        // A farming action on a crop: farm:<action>:<family>:<species asset name>.
+        public static string OfCrop(string action, int speciesIndex, string speciesName) =>
+            Farm + Separator + action + Separator + CropSpecies.FamilyName(speciesIndex) + Separator + speciesName;
 
         // The context of a hit on a block: by the tool it takes and the block's type.
         public static string OfBlockHit(ushort block)

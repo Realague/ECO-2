@@ -161,7 +161,7 @@ namespace Voxel.Client
             }
             else if (kind == EditKind.Tilled)
             {
-                BurnEffort(clientId, HungerRules.PerTill);
+                BurnEffort(clientId, HungerRules.PerTill * (skillSync != null ? skillSync.CalorieFactor(clientId, SkillContext.Till) : 1f));
                 skillSync?.Practise(clientId, SkillContext.Till, HungerRules.PerTill, Items.Hoe);
             }
         }

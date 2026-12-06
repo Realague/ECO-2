@@ -232,7 +232,7 @@ namespace Voxel.Client
                 }
                 else if (IsOpen && keyboard.tabKey.wasPressedThisFrame)
                 {
-                    ShowLayer((Layer)(((int)layer + 1) % LayerNames.Length));
+                    ShowLayer(NextLayer(layer));
                 }
                 else if (IsOpen && PlotKey(keyboard).wasPressedThisFrame)
                 {
@@ -249,6 +249,8 @@ namespace Voxel.Client
             }
 
             speciesPanel.SetAnimalsShown(ecosystemSync.ScoutsLocally);
+            speciesPanel.SetSoilShown(ecosystemSync.FertilityLocally);
+            if (layer == Layer.Humidity && !ecosystemSync.HumidityLocally) ShowLayer(Layer.Terrain);
             if (Time.unscaledTime >= nextCensus)
             {
                 nextCensus = Time.unscaledTime + CensusInterval;
@@ -439,6 +441,13 @@ namespace Voxel.Client
             }
 
             claimHover.EnableInClassList("hidden", !hover);
+        }
+
+        // The climate layer after this one; the humidity only with Farming's Humidity.
+        private Layer NextLayer(Layer from)
+        {
+            var next = (Layer)(((int)from + 1) % LayerNames.Length);
+            return next == Layer.Humidity && !ecosystemSync.HumidityLocally ? NextLayer(next) : next;
         }
 
         private void ShowLayer(Layer shown)
@@ -665,8 +674,9 @@ namespace Voxel.Client
 
             Voxel.Core.Geography geography = world.Geography;
             int celsius = ClimateColours.Celsius(geography.TemperatureAt(x, z));
-            int humidity = ClimateColours.Percent(geography.HumidityAt(x, z));
-            pointerText.text = $"X {x}   Y {world.GetSurfaceHeight(x, z)}   Z {z}      {celsius} °C   " + Loc.T("{0} % humidity", humidity) + PlotText(x, z);
+            // The humidity only with Farming's Humidity.
+            string humidity = ecosystemSync.HumidityLocally ? Loc.T("{0} % humidity", ClimateColours.Percent(geography.HumidityAt(x, z))) : "";
+            pointerText.text = $"X {x}   Y {world.GetSurfaceHeight(x, z)}   Z {z}      {celsius} °C   " + humidity + PlotText(x, z);
         }
 
         // Whose plot the pointer is over, after the coordinates when it is claimed; in plot mode, with

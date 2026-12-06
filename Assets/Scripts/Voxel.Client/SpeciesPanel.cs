@@ -46,6 +46,7 @@ namespace Voxel.Client
         private readonly List<Group> groups = new List<Group>();
         private bool searching;
         private bool animalsShown = true;
+        private bool soilShown = true;
         private Row selected;
 
         public SpeciesPanel(VisualElement root, EcosystemSync ecosystemSync, WorldMap worldMap)
@@ -171,7 +172,25 @@ namespace Voxel.Client
             if (shown == animalsShown) return;
 
             animalsShown = shown;
-            if (!shown && selected != null && selected.Kind == SpeciesCensus.Kind.Animal) Choose(selected);
+            ShowGroup(SpeciesCensus.Kind.Animal, shown);
+        }
+
+        // The soil's menu shows only to a player with Farming's Fertility; hidden, a nutrient chosen is
+        // let go.
+        public void SetSoilShown(bool shown)
+        {
+            if (shown == soilShown) return;
+
+            soilShown = shown;
+            ShowGroup(SpeciesCensus.Kind.Soil, shown);
+        }
+
+        private bool IsShown(SpeciesCensus.Kind kind) =>
+            kind == SpeciesCensus.Kind.Animal ? animalsShown : kind != SpeciesCensus.Kind.Soil || soilShown;
+
+        private void ShowGroup(SpeciesCensus.Kind kind, bool shown)
+        {
+            if (!shown && selected != null && selected.Kind == kind) Choose(selected);
             if (searching)
             {
                 Filter();
@@ -180,7 +199,7 @@ namespace Voxel.Client
 
             foreach (Group group in groups)
             {
-                if (group.Kind == SpeciesCensus.Kind.Animal) group.Foldout.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+                if (group.Kind == kind) group.Foldout.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 
@@ -212,7 +231,7 @@ namespace Voxel.Client
                     any |= shown;
                 }
 
-                if (group.Kind == SpeciesCensus.Kind.Animal && !animalsShown) any = false;
+                if (!IsShown(group.Kind)) any = false;
                 group.Foldout.style.display = any ? DisplayStyle.Flex : DisplayStyle.None;
                 group.Foldout.value = nowSearching ? any : group.WasOpen;
             }

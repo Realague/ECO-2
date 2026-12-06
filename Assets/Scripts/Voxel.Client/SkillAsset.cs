@@ -91,6 +91,8 @@ namespace Voxel.Client
             public string replaces = "";
             [Tooltip("Not shown nor bought yet.")]
             public bool hidden;
+            [Tooltip("Shown, but nobody can buy it yet.")]
+            public bool locked;
         }
 
         [Serializable]
@@ -191,7 +193,8 @@ namespace Voxel.Client
             MaxChoices = upgrade.maxChoices,
             Requires = upgrade.requires ?? new string[0],
             Replaces = upgrade.replaces ?? "",
-            Hidden = upgrade.hidden
+            Hidden = upgrade.hidden,
+            Locked = upgrade.locked
         };
 
         private static SkillBonus[] BonusesOf(Bonus[] bonuses) => Array.ConvertAll(bonuses ?? new Bonus[0], bonus => new SkillBonus

@@ -1645,6 +1645,29 @@
     opacity: 0.5;
 }
 
+/* An upgrade shown but not available yet: greyed further, with a padlock in place of its rank. */
+.skill-card--soon > .skill-card-top,
+.skill-card--soon > .skill-card-foot {
+    opacity: 0.4;
+}
+
+.skill-card-soon {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.skill-card-soon > .skill-card-rank {
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.skill-card-soon-icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    -unity-background-image-tint-color: var(--skill-card-muted);
+}
+
 .skill-card-top {
     flex-direction: row;
     align-items: center;
@@ -1846,6 +1869,24 @@
 .skill-card--choice {
     max-width: 230px;
     min-height: 86px;
+}
+
+/* An option's icon above its name, so a long name ("Cereal expert") has the card's whole width. */
+.skill-card--choice > .skill-card-top {
+    flex-direction: column;
+}
+
+.skill-card--choice .skill-card-icon-holder {
+    margin: 0 0 6px 0;
+}
+
+.skill-card--choice .skill-card-body {
+    align-self: stretch;
+}
+
+.skill-card--choice .skill-card-name,
+.skill-card--choice .skill-card-rank {
+    -unity-text-align: upper-center;
 }
 
 /* ---- The sheet on the right: a cream sheet in the dark frame, as on the other tabs ---- */

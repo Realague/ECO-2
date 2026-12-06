@@ -137,6 +137,9 @@ namespace Voxel.Client
             ShowProgress();
             ShowQueue();
 
+            // A recipe the player no longer knows (a skill reset) is not left chosen.
+            if (!craftingSync.KnowsLocally(Recipes.All[selected])) selected = 0;
+
             long key = KeyOf(bag);
             if (key == shownKey) return;
 
@@ -226,6 +229,10 @@ namespace Voxel.Client
         {
             Recipe recipe = Recipes.All[index];
             Row row = rows[index];
+            bool known = craftingSync.KnowsLocally(recipe);
+            row.Root.style.display = known ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!known) return;
+
             int[] choices = ChoicesFor(recipe);
             row.Name.text = OutputName(recipe);
             for (int i = 0; i < recipe.Ingredients.Count; i++)
@@ -429,6 +436,12 @@ namespace Voxel.Client
 
             key = key * 31 + selected;
             key = key * 31 + quantity.Value;
+            for (int r = 0; r < Recipes.All.Count; r++)
+            {
+                // The recipes a skill teaches, shown once known.
+                if (!string.IsNullOrEmpty(Recipes.All[r].RequiredInteraction) && craftingSync.KnowsLocally(Recipes.All[r])) key = key * 31 + r;
+            }
+
             key = key * 31 + (craftingSync.IsFull ? 1 : 0);
             key = key * 31 + (hungerSync.Stomach.IsStarving ? 1 : 0);
             foreach (KeyValuePair<IngredientGroup, int> choice in chosen)

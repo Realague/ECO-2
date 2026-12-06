@@ -77,11 +77,11 @@ namespace Voxel.Client
 
         // Items' weights as the local player carries them: their wood and carcasses lighter by their skills.
         public ItemWeights LocalCarriedWeights =>
-            skillSync != null ? ecosystemSync.ItemWeights.WithFactors(skillSync.LocalWoodWeightFactor, skillSync.LocalCarcassWeightFactor) : ecosystemSync.ItemWeights;
+            skillSync != null ? ecosystemSync.ItemWeights.WithFactors(skillSync.LocalWoodWeightFactor, skillSync.LocalCarcassWeightFactor, skillSync.LocalProduceWeightFactor) : ecosystemSync.ItemWeights;
 
         // Server side: the same for a player.
         public ItemWeights CarriedWeights(ulong clientId) =>
-            skillSync != null ? ecosystemSync.ItemWeights.WithFactors(skillSync.WoodWeightFactor(clientId), skillSync.CarcassWeightFactor(clientId)) : ecosystemSync.ItemWeights;
+            skillSync != null ? ecosystemSync.ItemWeights.WithFactors(skillSync.WoodWeightFactor(clientId), skillSync.CarcassWeightFactor(clientId), skillSync.ProduceWeightFactor(clientId)) : ecosystemSync.ItemWeights;
 
         // How many more of an item the local player can carry.
         public int LocalRoomFor(int item) => Creative ? int.MaxValue : CarryLimits.Room(Inventory, item, LocalCarriedWeights);

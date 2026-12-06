@@ -30,8 +30,13 @@ namespace Voxel.Core
         // blow (MiningSync).
         FinishChancePercent,
 
-        // More damage an arrow deals: a percentage (BowSync). Kept last: assets store kinds by number.
-        DamagePercent
+        // More damage an arrow deals: a percentage (BowSync). Assets store kinds by number: new kinds
+        // go last.
+        DamagePercent,
+
+        // A better chance that something happens, in points of percent added to its own chance: a
+        // crop's seed being viable, tilled soil staying tilled after a harvest (Farming).
+        ChancePercent
     }
 
     // One help an upgrade gives (SkillBonusKind) to actions of a context (SkillContext): Value, or
@@ -85,6 +90,9 @@ namespace Voxel.Core
 
         // Shown nowhere and never bought (an upgrade still to come).
         public bool Hidden;
+
+        // Shown, but nobody can buy it yet (an upgrade still to come that players may already see).
+        public bool Locked;
 
         // The tier holding it, 1 to 5 (set by SkillDefinition).
         public int Tier { get; internal set; }
@@ -237,7 +245,7 @@ namespace Voxel.Core
                 {
                     string name = $"\"{skill.Id}/{upgrade.Id}\"";
                     if (string.IsNullOrEmpty(upgrade.Id) || !upgradeIds.Add(upgrade.Id)) problems.Add($"Upgrade {name} has no id or one used twice.");
-                    if (!upgrade.HasChoices && upgrade.Steps.Length == 0 && !upgrade.Hidden) problems.Add($"Upgrade {name} has neither steps nor choices.");
+                    if (!upgrade.HasChoices && upgrade.Steps.Length == 0 && !upgrade.Hidden && !upgrade.Locked) problems.Add($"Upgrade {name} has neither steps nor choices.");
                     if (upgrade.Cost < 0) problems.Add($"Upgrade {name} costs less than nothing.");
 
                     foreach (string required in upgrade.Requires)
