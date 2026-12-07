@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using Voxel.Core;
 
 namespace Voxel.Client
@@ -244,7 +245,7 @@ namespace Voxel.Client
 
             if (hasControl)
             {
-                if (!wheelOpen) Interact(mouse);
+                if (!wheelOpen) Interact(mouse, keyboard);
                 PreviewStorage();
                 PreviewBuild();
                 HighlightPickup();
@@ -359,7 +360,7 @@ namespace Voxel.Client
             return Loc.T("You need {0}", ("aeiou".IndexOf(english[0]) >= 0 ? "an " : "a ") + english, Loc.Lower(name));
         }
 
-        private void Interact(Mouse mouse)
+        private void Interact(Mouse mouse, Keyboard keyboard)
         {
             int held = hotbar.SelectedItem;
 
@@ -406,6 +407,17 @@ namespace Voxel.Client
                 return;
             }
 
+            // E picks up what lies aimed at (a log, an arrow, rubble, a carcass): the key E is on in the
+            // keyboard's layout. Not with the hammer in hand, whose rotations it turns.
+            bool collect = held != Items.Hammer && keyboard != null && PickupKey(keyboard).wasPressedThisFrame;
+            if (collect)
+            {
+                System.Numerics.Vector3 eye = cameraTransform.position.ToNumerics();
+                bool collectHit = VoxelRaycast.Cast(world, eye, cameraTransform.forward.ToNumerics(), PlayerRules.Reach, out VoxelHit collectAt);
+                TryPickUp(collectHit ? collectAt.Distance : PlayerRules.Reach, true);
+                return;
+            }
+
             bool strike = queuedStrike >= 0f && miningSync.CanSwing;
             bool use = mouse.rightButton.wasPressedThisFrame;
             if (!strike && !use) return;
@@ -436,15 +448,16 @@ namespace Voxel.Client
                 return;
             }
 
-            // A right click picks the targeted crop if it is ripe, else picks up the log or arrow
-            // pointed at, else eats held food, else uses the held item.
+            // A right click picks the targeted crop if it is ripe, else opens the storage pointed at (or
+            // butchers the carcass with a knife; what lies to pick up is for E), else eats held food,
+            // else uses the held item.
             if (ecosystemSync.TryHarvestAimed(origin, direction, reachedDistance, held, out int missing))
             {
                 TellMissing(missing);
                 return;
             }
 
-            if (TryPickUp(reachedDistance)) return;
+            if (TryPickUp(reachedDistance, false)) return;
 
             // Food in hand is eaten, wherever the player looks.
             if (TryEat(held)) return;
@@ -869,16 +882,36 @@ namespace Voxel.Client
             return pickup;
         }
 
-        // Opens the storage, or picks up the log, arrow, rubble or carcass, pointed at: the nearest. Returns
-        // false if there is none.
-        private bool TryPickUp(float maxDistance)
+        // The key that picks things up: the one E is on in the keyboard's layout.
+        private static KeyControl PickupKey(Keyboard keyboard) => keyboard.FindKeyOnCurrentKeyboardLayout("e") ?? keyboard.eKey;
+
+        // What is pointed at, the nearest of storage, a log, an arrow, rubble and a carcass. With E
+        // (collect) the log, arrow, rubble or carcass is picked up (a carcass taken whole); with a right
+        // click the storage opens and a carcass is butchered with a knife in hand, and for anything
+        // else lying there the player is told to press E (so that a click never places a block on
+        // it). Returns false if there is nothing.
+        private bool TryPickUp(float maxDistance, bool collect)
         {
             Pickup pickup = AimedPickup(maxDistance);
+            if (pickup.Kind == PickupKind.None) return false;
+            if (pickup.Kind == PickupKind.Storage)
+            {
+                if (collect) return false;
+
+                storageScreen.Open(pickup.Id);
+                return true;
+            }
+
+            bool knife = hotbar.SelectedItem == ToolRules.ToButcher;
+            if (!collect && !(pickup.Kind == PickupKind.Carcass && knife))
+            {
+                KeyControl key = Keyboard.current != null ? PickupKey(Keyboard.current) : null;
+                hotbar.ShowMessage(Loc.T("Press {0} to pick up", key != null ? key.displayName : "E"));
+                return true;
+            }
+
             switch (pickup.Kind)
             {
-                case PickupKind.Storage:
-                    storageScreen.Open(pickup.Id);
-                    return true;
                 case PickupKind.Log:
                     if (claimSync.LocalCheck(pickup.X, pickup.Z)) logSync.RequestPickup(pickup.Id);
                     return true;
@@ -890,13 +923,14 @@ namespace Voxel.Client
                     else if (claimSync.LocalCheck(pickup.X, pickup.Z)) rubbleSync.RequestPickup(pickup.Id);
                     return true;
                 case PickupKind.Carcass:
-                    // With a knife in hand it is butchered where it lies (half its meat), else taken whole.
-                    bool knife = hotbar.SelectedItem == ToolRules.ToButcher;
+                    // With a knife in hand a right click butchers it where it lies (half its meat); E
+                    // takes it whole.
+                    bool butcher = knife && !collect;
                     if (pickup.Meat < EcosystemSync.CarcassMinMeat) hotbar.ShowMessage("Too far gone to take");
-                    else if (knife && hungerSync.Stomach.IsStarving) hotbar.ShowMessage(InventorySync.TooHungryMessage);
+                    else if (butcher && hungerSync.Stomach.IsStarving) hotbar.ShowMessage(InventorySync.TooHungryMessage);
                     else if (claimSync.LocalCheck(pickup.X, pickup.Z))
                     {
-                        if (knife) ecosystemSync.RequestButcherCarcass(pickup.X, pickup.Z);
+                        if (butcher) ecosystemSync.RequestButcherCarcass(pickup.X, pickup.Z);
                         else ecosystemSync.RequestTakeCarcass(pickup.X, pickup.Z);
                     }
 
@@ -906,8 +940,8 @@ namespace Voxel.Client
             }
         }
 
-        // A green halo around the log, the arrow, the rubble or the carcass a right click would pick up (not a carcass too
-        // far gone to take), within the same reach and in front of the same block as the click.
+        // A green halo around the log, the arrow, the rubble or the carcass E would pick up (not a carcass too
+        // far gone to take), within the same reach and in front of the same block as a click.
         private void HighlightPickup()
         {
             if (pickupHalo == null) return;

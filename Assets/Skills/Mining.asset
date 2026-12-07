@@ -1,0 +1,483 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158e2fc7b558d24ead26d0bb5d206d2, type: 3}
+  m_Name: Mining
+  m_EditorClassIdentifier: Voxel.Client::Voxel.Client.SkillAsset
+  id: mining
+  displayName: Mining
+  description: Breaking rock and ore with a pickaxe, and gathering the rubble. Every calorie spent mining teaches you.
+  icon: {fileID: 2800000, guid: 40ddc47434bf8b54f9cff928b1b71ab6, type: 3}
+  prerequisites: []
+  unlocks:
+  - context: mine
+    tool: 2
+  xpContexts:
+  - mine
+  pointsPerTier: 8
+  tiers:
+  - name: Stone, rubble, raw resources
+    description: The first quarry stones. You learn to read a rock face, to strike where it gives and to gather what falls.
+    xpQuota: 50
+    upgrades:
+    - id: calories
+      name: Calorie cost
+      icon: {fileID: 2800000, guid: 40ddc47434bf8b54f9cff928b1b71ab6, type: 3}
+      tags: []
+      description: Mining with a pickaxe burns fewer calories. You learn as much. 5 % fewer a step.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: rubbleWeight
+      name: Rubble weight
+      icon: {fileID: 2800000, guid: 9e4b00f2d5f558a4abff843971993677, type: 3}
+      tags: []
+      description: Stone, ice and ores count for less against the 40 blocks you can carry. 5 % less a step.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: speed
+      name: Mining speed
+      icon: {fileID: 2800000, guid: 6ae21a69d0817a84f9ea254e140f99c3, type: 3}
+      tags: []
+      description: Rocks and ores take fewer pickaxe hits to break. 5 % fewer a step.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: yield
+      name: Mining yield
+      icon: {fileID: 2800000, guid: 1a69af16195c72847b0c6eb4f94d37fa, type: 3}
+      tags: []
+      description: 'A broken rock leaves more rubble: 5 % more pieces a step.'
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+  - name: Veins and strata
+    description: You follow the beds of the rock and the veins that cross them, and waste less effort on each block.
+    xpQuota: 100
+    upgrades:
+    - id: calories2
+      name: Calorie cost II
+      icon: {fileID: 2800000, guid: 40ddc47434bf8b54f9cff928b1b71ab6, type: 3}
+      tags: []
+      description: Mining with a pickaxe burns fewer calories. You learn as much.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - calories
+      replaces: calories
+      hidden: 0
+      locked: 0
+    - id: rubbleWeight2
+      name: Rubble weight II
+      icon: {fileID: 2800000, guid: 9e4b00f2d5f558a4abff843971993677, type: 3}
+      tags: []
+      description: Stone, ice and ores count for less against the 40 blocks you can carry.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - rubbleWeight
+      replaces: rubbleWeight
+      hidden: 0
+      locked: 0
+    - id: speed2
+      name: Mining speed II
+      icon: {fileID: 2800000, guid: 6ae21a69d0817a84f9ea254e140f99c3, type: 3}
+      tags: []
+      description: Rocks and ores take fewer pickaxe hits to break.
+      technicalDescription: 
+      cost: 1
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 32
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 40
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - speed
+      replaces: speed
+      hidden: 0
+      locked: 0
+  - name: The miner's eye
+    description: You know at a glance what a rock is worth, and your hands take what it gives before it hits the ground.
+    xpQuota: 300
+    upgrades:
+    - id: specialist
+      name: Specialist
+      icon: {fileID: 2800000, guid: 7822327a4fda121478637c7f6e0aa570, type: 3}
+      tags: []
+      description: 'Your trade of choice: more rubble, or more ore.'
+      technicalDescription: 
+      cost: 2
+      steps: []
+      choices:
+      - id: rubble
+        name: Rubble specialist
+        icon: {fileID: 2800000, guid: 7822327a4fda121478637c7f6e0aa570, type: 3}
+        description: A broken rock leaves 50 % more rubble.
+        bonuses:
+        - kind: 0
+          context: mine
+          value: 50
+          formula: 
+      - id: ore
+        name: Ore specialist
+        icon: {fileID: 2800000, guid: f1942efb12e6c7f44b9c28dc6643083c, type: 3}
+        description: 'A rock holding an ore yields 50 % more of it: more of its rubble holds the ore.'
+        bonuses:
+        - kind: 0
+          context: ore
+          value: 50
+          formula: 
+      maxChoices: 1
+      requires:
+      - yield
+      replaces: 
+      hidden: 0
+      locked: 0
+    - id: autoPickup
+      name: Auto pickup
+      icon: {fileID: 2800000, guid: 1a69af16195c72847b0c6eb4f94d37fa, type: 3}
+      tags: []
+      description: The rubble you break goes straight into your bag, as much as you can carry; the rest falls to the ground.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: mining.autoPickup
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0
+  - name: Deep galleries
+    description: 'Long days underground have hardened you: you dig further and carry more for the same effort.'
+    xpQuota: 550
+    upgrades:
+    - id: calories3
+      name: Calorie cost III
+      icon: {fileID: 2800000, guid: 40ddc47434bf8b54f9cff928b1b71ab6, type: 3}
+      tags: []
+      description: Mining with a pickaxe burns fewer calories. You learn as much.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 4
+          context: mine
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - calories2
+      replaces: calories2
+      hidden: 0
+      locked: 0
+    - id: rubbleWeight3
+      name: Rubble weight III
+      icon: {fileID: 2800000, guid: 9e4b00f2d5f558a4abff843971993677, type: 3}
+      tags: []
+      description: Stone, ice and ores count for less against the 40 blocks you can carry.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 5
+          context: rubble
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - rubbleWeight2
+      replaces: rubbleWeight2
+      hidden: 0
+      locked: 0
+    - id: speed3
+      name: Mining speed III
+      icon: {fileID: 2800000, guid: 6ae21a69d0817a84f9ea254e140f99c3, type: 3}
+      tags: []
+      description: Rocks and ores take fewer pickaxe hits to break.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 2
+          context: mine
+          value: 50
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires:
+      - speed2
+      replaces: speed2
+      hidden: 0
+      locked: 0
+  - name: Heart of the mountain
+    description: 'The mountain has no secrets left for you: you feel where the ore runs before you strike.'
+    xpQuota: 1000
+    upgrades:
+    - id: expert
+      name: Expert
+      icon: {fileID: 2800000, guid: 40ddc47434bf8b54f9cff928b1b71ab6, type: 3}
+      tags: []
+      description: Raises mining yields further than your last tier.
+      technicalDescription: 
+      cost: 2
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine:expert
+          value: 5
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine:expert
+          value: 10
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine:expert
+          value: 15
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine:expert
+          value: 20
+          formula: 
+      - tier: 0
+        bonuses:
+        - kind: 0
+          context: mine:expert
+          value: 25
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 1
+    - id: prospect
+      name: Prospection
+      icon: {fileID: 2800000, guid: 01a8375b05a6cb34baea3eede920d962, type: 3}
+      tags: []
+      description: With a pickaxe in hand, you see which ores the chunk you stand in holds, and how many blocks of each.
+      technicalDescription: 
+      cost: 3
+      steps:
+      - tier: 0
+        bonuses:
+        - kind: 7
+          context: mining.prospect
+          value: 0
+          formula: 
+      choices: []
+      maxChoices: 0
+      requires: []
+      replaces: 
+      hidden: 0
+      locked: 0

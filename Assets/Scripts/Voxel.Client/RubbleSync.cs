@@ -48,6 +48,7 @@ namespace Voxel.Client
         [SerializeField] private ClaimSync claimSync;
         [SerializeField] private VoxelWorld voxelWorld;
         [SerializeField] private HungerSync hungerSync;
+        [SerializeField] private SkillSync skillSync;
 
         private struct Shown
         {
@@ -67,6 +68,7 @@ namespace Voxel.Client
         private readonly List<int> inColumn = new List<int>();
         private readonly List<System.Numerics.Vector3> spots = new List<System.Numerics.Vector3>();
         private readonly List<Rubble> added = new List<Rubble>();
+        private readonly List<ushort> pieces = new List<ushort>();
         private RubblePiles store;
         private World serverWorld;
         private string savePath;
@@ -146,19 +148,60 @@ namespace Voxel.Client
         }
 
         // Server side: the rubble of a block just broken at pos, scattered about its cell and fallen to
-        // the ground: MiningRules.RubblePieces pieces, or one if a player had placed it there.
-        internal void Drop(BlockPos pos, ushort block)
+        // the ground: MiningRules.RubblePieces pieces, or one if a player had placed it there. The
+        // breaker's Mining skill may make more pieces (its yield, the rubble specialist: mine:<block>),
+        // more of them holding the ore (the ore specialist: ore:<ore>), and put what fits straight into
+        // their bag (auto pickup).
+        internal void Drop(BlockPos pos, ushort block, ulong breaker)
         {
             if (!IsServer || serverWorld == null) return;
 
-            int count = store.TakePlaced(pos) ? 1 : MiningRules.RubblePieces;
-            RubbleScatter.Spots(serverWorld, pos, count, UnityEngine.Random.Range(0f, 2f * Mathf.PI), spots);
+            bool placed = store.TakePlaced(pos);
+            int count = placed ? 1 : MiningRules.RubblePieces;
+            OreKind ore = Ores.OreOf(block);
+            int orePieces = ore == OreKind.None ? 0 : 1;
+            if (!placed && skillSync != null)
+            {
+                string context = SkillContext.OfBlockHit(block);
+                count = Mathf.Max(1, SkillBonuses.Yield(count, skillSync.Bonus(breaker, SkillBonusKind.YieldPercent, context), skillSync.Bonus(breaker, SkillBonusKind.YieldFlat, context), UnityEngine.Random.value));
+                if (ore != OreKind.None)
+                {
+                    string oreContext = SkillContext.Of(SkillContext.Ore, Ores.NameOf(ore));
+                    orePieces = Mathf.Clamp(SkillBonuses.Yield(1, skillSync.Bonus(breaker, SkillBonusKind.YieldPercent, oreContext), skillSync.Bonus(breaker, SkillBonusKind.YieldFlat, oreContext), UnityEngine.Random.value), 1, count);
+                }
+            }
+
+            // The first pieces hold the ore, the others are the rock alone. With auto pickup, each piece
+            // that fits goes straight into the breaker's bag, for no calorie; the rest lie on the ground.
+            bool collect = skillSync != null && skillSync.Has(breaker, SkillBonusKind.Interaction, SkillInteractions.AutoPickup);
+            int lying = 0;
+            bool full = false;
+            pieces.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                ushort piece = i < orePieces ? block : Blocks.TypeOf(block);
+                if (collect)
+                {
+                    if (TryGive(breaker, piece, out int unfitting)) continue;
+
+                    if (!full)
+                    {
+                        full = true;
+                        inventorySync.TellFull(breaker, InventorySync.ReasonFor(unfitting));
+                    }
+                }
+
+                pieces.Add(piece);
+                lying++;
+            }
+
+            if (lying == 0) return;
+
+            RubbleScatter.Spots(serverWorld, pos, lying, UnityEngine.Random.Range(0f, 2f * Mathf.PI), spots);
             added.Clear();
             for (int i = 0; i < spots.Count; i++)
             {
-                // The first piece holds the ore, the others are the rock alone.
-                ushort piece = i == 0 ? block : Blocks.TypeOf(block);
-                added.Add(store.Add(spots[i], UnityEngine.Random.Range(0f, 2f * Mathf.PI), piece));
+                added.Add(store.Add(spots[i], UnityEngine.Random.Range(0f, 2f * Mathf.PI), pieces[i]));
             }
 
             var from = new Vector3(pos.X + 0.5f, pos.Y + 0.4f, pos.Z + 0.5f);
@@ -401,6 +444,19 @@ namespace Voxel.Client
             }
         }
 
+        // Server side: a piece's rock and the ore it holds into a player's bag, both or nothing; else
+        // what would not fit.
+        private bool TryGive(ulong clientId, ushort piece, out int unfitting)
+        {
+            unfitting = inventorySync.UnfittingDrop(clientId, piece);
+            if (unfitting != Items.None) return false;
+
+            inventorySync.Give(clientId, Items.DropOf(piece), 1);
+            OreKind ore = Ores.OreOf(piece);
+            if (ore != OreKind.None) inventorySync.Give(clientId, Items.Ore(ore), Ores.Yield(ore));
+            return true;
+        }
+
         // Server side: a player picks up a piece within reach, if they can carry its rock and its ore,
         // for a calorie (HungerRules.PerRubblePickedUp; a starving player cannot, as for any effort).
         private void Pickup(ulong clientId, int rubbleId)
@@ -415,16 +471,12 @@ namespace Voxel.Client
             if (hungerSync != null && hungerSync.IsStarving(clientId)) return;
 
             // The rock and the ore it holds, together: both must fit.
-            int unfitting = inventorySync.UnfittingDrop(clientId, rubble.Block);
-            if (unfitting != Items.None)
+            if (!TryGive(clientId, rubble.Block, out int unfitting))
             {
                 inventorySync.TellFull(clientId, InventorySync.ReasonFor(unfitting));
                 return;
             }
 
-            inventorySync.Give(clientId, Items.DropOf(rubble.Block), 1);
-            OreKind ore = Ores.OreOf(rubble.Block);
-            if (ore != OreKind.None) inventorySync.Give(clientId, Items.Ore(ore), Ores.Yield(ore));
             hungerSync?.BurnEffort(clientId, HungerRules.PerRubblePickedUp);
 
             store.Remove(rubbleId);

@@ -987,3 +987,43 @@ shooting with a bow	tirant à l'arc
 Tells a viable seed from a barren one before it is sown.	Distingue une graine viable d'une graine stérile avant de la semer.
 Raises crop yields further than your last tier.	Augmente les récoltes au-delà de votre dernier palier.
 Picks the best plants for seed, to grow better crops.	Choisit les meilleures plantes comme semences, pour de meilleures cultures.
+# Mining skill
+Press {0} to pick up	Appuyez sur {0} pour ramasser
+Prospection · chunk {0}, {1}	Prospection · chunk {0}, {1}
+{0} blocks	{0} blocs
+No ore here	Aucun minerai ici
+Mining	Minage
+Breaking rock and ore with a pickaxe, and gathering the rubble. Every calorie spent mining teaches you.	Briser la roche et le minerai à la pioche, et ramasser les gravats. Chaque calorie dépensée à miner vous apprend.
+Stone, rubble, raw resources	Pierre, gravat, ressource primaire
+The first quarry stones. You learn to read a rock face, to strike where it gives and to gather what falls.	Les premières pierres de carrière. Vous apprenez à lire une paroi, à frapper là où elle cède et à ramasser ce qui tombe.
+Mining with a pickaxe burns fewer calories. You learn as much. 5 % fewer a step.	Miner à la pioche brûle moins de calories. Vous apprenez autant. 5 % de moins par étape.
+Mining with a pickaxe burns fewer calories. You learn as much.	Miner à la pioche brûle moins de calories. Vous apprenez autant.
+Rubble weight	Poids des gravats
+Rubble weight II	Poids des gravats II
+Rubble weight III	Poids des gravats III
+Stone, ice and ores count for less against the 40 blocks you can carry. 5 % less a step.	La pierre, la glace et les minerais comptent moins dans les 40 blocs que vous pouvez porter. 5 % de moins par étape.
+Stone, ice and ores count for less against the 40 blocks you can carry.	La pierre, la glace et les minerais comptent moins dans les 40 blocs que vous pouvez porter.
+Mining speed	Vitesse de minage
+Mining speed II	Vitesse de minage II
+Mining speed III	Vitesse de minage III
+Rocks and ores take fewer pickaxe hits to break. 5 % fewer a step.	Les roches et les minerais demandent moins de coups de pioche. 5 % de moins par étape.
+Rocks and ores take fewer pickaxe hits to break.	Les roches et les minerais demandent moins de coups de pioche.
+Mining yield	Rendement de minage
+A broken rock leaves more rubble: 5 % more pieces a step.	Une roche brisée laisse plus de gravats : 5 % de morceaux en plus par étape.
+Veins and strata	Filons et strates
+You follow the beds of the rock and the veins that cross them, and waste less effort on each block.	Vous suivez les couches de la roche et les filons qui les traversent, et gaspillez moins d'effort sur chaque bloc.
+The miner's eye	L'œil du mineur
+You know at a glance what a rock is worth, and your hands take what it gives before it hits the ground.	Vous savez d'un coup d'œil ce que vaut une roche, et vos mains prennent ce qu'elle donne avant qu'il touche le sol.
+Your trade of choice: more rubble, or more ore.	Votre métier de prédilection : plus de gravats, ou plus de minerai.
+Rubble specialist	Spécialiste gravats
+A broken rock leaves 50 % more rubble.	Une roche brisée laisse 50 % de gravats en plus.
+Ore specialist	Spécialiste minerais
+A rock holding an ore yields 50 % more of it: more of its rubble holds the ore.	Une roche qui contient un minerai en donne 50 % de plus : plus de ses gravats portent le minerai.
+Auto pickup	Ramassage automatique
+The rubble you break goes straight into your bag, as much as you can carry; the rest falls to the ground.	Les gravats que vous brisez vont directement dans votre sac, autant que vous pouvez porter ; le reste tombe au sol.
+Deep galleries	Galeries profondes
+Long days underground have hardened you: you dig further and carry more for the same effort.	De longues journées sous terre vous ont endurci : vous creusez plus loin et portez plus pour le même effort.
+Raises mining yields further than your last tier.	Augmente le rendement de minage au-delà de votre dernier palier.
+With a pickaxe in hand, you see which ores the chunk you stand in holds, and how many blocks of each.	Pioche en main, vous voyez quels minerais contient le chunk où vous vous trouvez, et combien de blocs de chacun.
+Heart of the mountain	Cœur de la montagne
+The mountain has no secrets left for you: you feel where the ore runs before you strike.	La montagne n'a plus de secret pour vous : vous sentez où court le minerai avant de frapper.

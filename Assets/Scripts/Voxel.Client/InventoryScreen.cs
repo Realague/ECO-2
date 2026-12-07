@@ -489,11 +489,12 @@ namespace Voxel.Client
         {
             // In creative mode there is no limit.
             bool creativeMode = inventorySync.Creative;
-            int blocks = CarryLimits.BlockCount(inventory);
-            float weight = CarryLimits.Weight(inventory, inventorySync.LocalCarriedWeights);
-            carryBlocks.text = creativeMode ? $"{blocks} / ∞" : $"{blocks} / {CarryLimits.MaxBlocks}";
+            ItemWeights weights = inventorySync.LocalCarriedWeights;
+            float blocks = creativeMode ? CarryLimits.BlockCount(inventory) : CarryLimits.BlockLoad(inventory, weights);
+            float weight = CarryLimits.Weight(inventory, weights);
+            carryBlocks.text = creativeMode ? $"{CarryHud.BlockLoadText(blocks)} / ∞" : $"{CarryHud.BlockLoadText(blocks)} / {CarryLimits.MaxBlocks}";
             carryWeight.text = creativeMode ? $"{Loc.Number(weight, "0.0")} kg / ∞" : $"{Loc.Number(weight, "0.0")} / {CarryLimits.MaxWeight:0} kg";
-            ShowCarryShare(carryBlocks, creativeMode ? 0f : (float)blocks / CarryLimits.MaxBlocks);
+            ShowCarryShare(carryBlocks, creativeMode ? 0f : blocks / CarryLimits.MaxBlocks);
             ShowCarryShare(carryWeight, creativeMode ? 0f : weight / CarryLimits.MaxWeight);
         }
 

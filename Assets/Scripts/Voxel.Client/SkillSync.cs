@@ -145,6 +145,11 @@ namespace Voxel.Client
 
         public float LocalProduceWeightFactor => (float)SkillBonuses.Factor(LocalBonus(SkillBonusKind.WeightPercent, SkillContext.Produce));
 
+        // What a player's skills take off the share of the blocks' limit rubble takes (Mining), as a factor.
+        public float RubbleWeightFactor(ulong clientId) => (float)SkillBonuses.Factor(Bonus(clientId, SkillBonusKind.WeightPercent, SkillContext.Rubble));
+
+        public float LocalRubbleWeightFactor => (float)SkillBonuses.Factor(LocalBonus(SkillBonusKind.WeightPercent, SkillContext.Rubble));
+
         // What a player's skills take off the calories an action of this context burns, as a factor.
         public float CalorieFactor(ulong clientId, string context) => (float)SkillBonuses.Factor(Bonus(clientId, SkillBonusKind.CaloriePercent, context));
 

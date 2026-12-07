@@ -414,3 +414,63 @@
     border-width: 1px;
     border-color: rgba(0, 0, 0, 0.6);
 }
+
+/* Mining's Prospection, with a pickaxe in hand: the ores of the chunk the player stands in, at the
+   bottom right where the key hints are (HudBanner hides them meanwhile), in the hammer panel's look. */
+.prospect-panel {
+    position: absolute;
+    right: 24px;
+    bottom: 26px;
+    width: 290px;
+    padding: 12px 16px 10px 16px;
+    background-color: var(--veil);
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--panel-border);
+}
+
+.prospect-title {
+    font-size: 17px;
+    color: var(--accent);
+    white-space: normal;
+    margin: 0 0 8px 0;
+    padding: 0;
+}
+
+.prospect-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.prospect-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.prospect-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 16px;
+    color: var(--text-body);
+    margin: 0;
+    padding: 0;
+}
+
+.prospect-count {
+    font-size: 16px;
+    color: var(--text);
+    -unity-text-align: middle-right;
+    margin: 0 0 0 8px;
+    padding: 0;
+}
+
+.prospect-empty {
+    font-size: 16px;
+    color: var(--text-muted);
+    margin: 0;
+    padding: 0;
+}

@@ -432,11 +432,12 @@ namespace Voxel.Client
 
         private void ShowCarry(Inventory bag)
         {
-            int blocks = CarryLimits.BlockCount(bag);
-            float weight = CarryLimits.Weight(bag, inventorySync.LocalCarriedWeights);
-            carryBlocks.text = $"{blocks} / {CarryLimits.MaxBlocks}";
+            ItemWeights weights = inventorySync.LocalCarriedWeights;
+            float blocks = CarryLimits.BlockLoad(bag, weights);
+            float weight = CarryLimits.Weight(bag, weights);
+            carryBlocks.text = $"{CarryHud.BlockLoadText(blocks)} / {CarryLimits.MaxBlocks}";
             carryWeight.text = $"{Loc.Number(weight, "0.0")} / {CarryLimits.MaxWeight:0} kg";
-            ShowShare(carryBlocks, (float)blocks / CarryLimits.MaxBlocks);
+            ShowShare(carryBlocks, blocks / CarryLimits.MaxBlocks);
             ShowShare(carryWeight, weight / CarryLimits.MaxWeight);
         }
 

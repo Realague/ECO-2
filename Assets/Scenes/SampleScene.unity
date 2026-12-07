@@ -452,6 +452,7 @@ GameObject:
   - component: {fileID: 408005233}
   - component: {fileID: 408005234}
   - component: {fileID: 408005235}
+  - component: {fileID: 408005236}
   m_Layer: 0
   m_Name: HotbarUI
   m_TagString: Untagged
@@ -562,6 +563,23 @@ MonoBehaviour:
   document: {fileID: 408005231}
   hotbar: {fileID: 408005230}
   inventorySync: {fileID: 490447450}
+  ecosystemSync: {fileID: 490447448}
+--- !u!114 &408005236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408005229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c8aed48bcf84cf43b25b7fb7f19d396, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Voxel.Client::Voxel.Client.ProspectHud
+  document: {fileID: 408005231}
+  hotbar: {fileID: 408005230}
+  skillSync: {fileID: 490447462}
+  worldSync: {fileID: 490447447}
   ecosystemSync: {fileID: 490447448}
 --- !u!1 &410087039
 GameObject:
@@ -1111,6 +1129,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b07b63a99cdac8b4f9f4c0f16303ae8f, type: 2}
   - {fileID: 11400000, guid: 46239562c62253c4f851049519e97dd1, type: 2}
   - {fileID: 11400000, guid: efdb3b27c627bc347962a3654d68e392, type: 2}
+  - {fileID: 11400000, guid: 82524bcd7c49ff34c8172be2fe0b246d, type: 2}
 --- !u!114 &490447463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1129,6 +1148,7 @@ MonoBehaviour:
   claimSync: {fileID: 490447459}
   voxelWorld: {fileID: 1566503039}
   hungerSync: {fileID: 490447454}
+  skillSync: {fileID: 490447462}
 --- !u!1 &593756662
 GameObject:
   m_ObjectHideFlags: 0

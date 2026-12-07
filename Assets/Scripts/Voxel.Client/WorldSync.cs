@@ -203,7 +203,7 @@ namespace Voxel.Client
             serverWorld.SetBlock(pos, Blocks.Air);
             if (rubble)
             {
-                rubbleSync.Drop(pos, previous);
+                rubbleSync.Drop(pos, previous, clientId);
             }
             else
             {

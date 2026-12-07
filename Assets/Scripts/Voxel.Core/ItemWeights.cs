@@ -49,7 +49,11 @@ namespace Voxel.Core
         // What a player's skills take off the weight of crops (Farming's crop weight), 1 for none.
         public float ProduceFactor { get; }
 
-        public ItemWeights(float[] produceWeights, float[] carcassWeights = null, float[] woodWeights = null, float woodFactor = 1f, float carcassFactor = 1f, float produceFactor = 1f)
+        // What a player's skills take off the share of the blocks' limit that rubble takes (Mining's
+        // rubble weight: rocks, ice and ores, CarryLimits.IsRubble), 1 for none.
+        public float RubbleFactor { get; }
+
+        public ItemWeights(float[] produceWeights, float[] carcassWeights = null, float[] woodWeights = null, float woodFactor = 1f, float carcassFactor = 1f, float produceFactor = 1f, float rubbleFactor = 1f)
         {
             produce = produceWeights ?? new float[0];
             carcasses = carcassWeights ?? new float[0];
@@ -57,19 +61,27 @@ namespace Voxel.Core
             WoodFactor = woodFactor;
             CarcassFactor = carcassFactor;
             ProduceFactor = produceFactor;
+            RubbleFactor = rubbleFactor;
         }
 
         // The same weights, with wood weighing this share of its own (a player's skills).
-        public ItemWeights WithWoodFactor(float factor) => WithFactors(factor, CarcassFactor, ProduceFactor);
+        public ItemWeights WithWoodFactor(float factor) => WithFactors(factor, CarcassFactor, ProduceFactor, RubbleFactor);
 
         // The same weights, with wood and carcasses weighing these shares of their own.
-        public ItemWeights WithFactors(float woodFactor, float carcassFactor) => WithFactors(woodFactor, carcassFactor, ProduceFactor);
+        public ItemWeights WithFactors(float woodFactor, float carcassFactor) => WithFactors(woodFactor, carcassFactor, ProduceFactor, RubbleFactor);
 
         // The same weights, with wood, carcasses and crops weighing these shares of their own.
-        public ItemWeights WithFactors(float woodFactor, float carcassFactor, float produceFactor) =>
-            woodFactor == WoodFactor && carcassFactor == CarcassFactor && produceFactor == ProduceFactor
+        public ItemWeights WithFactors(float woodFactor, float carcassFactor, float produceFactor) => WithFactors(woodFactor, carcassFactor, produceFactor, RubbleFactor);
+
+        // The same, with rubble also counting for this share of a block against the blocks' limit.
+        public ItemWeights WithFactors(float woodFactor, float carcassFactor, float produceFactor, float rubbleFactor) =>
+            woodFactor == WoodFactor && carcassFactor == CarcassFactor && produceFactor == ProduceFactor && rubbleFactor == RubbleFactor
                 ? this
-                : new ItemWeights(produce, carcasses, woods, woodFactor, carcassFactor, produceFactor);
+                : new ItemWeights(produce, carcasses, woods, woodFactor, carcassFactor, produceFactor, rubbleFactor);
+
+        // How much of a block an item that counts against the blocks' limit takes: rubble its share
+        // (a player's Mining skill), anything else a whole block.
+        public float BlockShareOf(int item) => CarryLimits.IsRubble(item) ? RubbleFactor : 1f;
 
         // A carcass's weight by its animal's health (how big it is; AnimalSpeciesAsset.health: small
         // game 30, a fox or a heron 50, a deer or a wolf 60, a bear or a crocodile 100): 1 kg, 3, 6

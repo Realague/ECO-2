@@ -220,6 +220,65 @@ namespace Voxel.Core.Tests
         }
 
         [Test]
+        public void Mining_UnlocksWithAPickaxe_ItsYieldIsTheRubbles_AndItsSpecialistsNeedIt()
+        {
+            var tiers = new TierDefinition[SkillDefinition.TierCount];
+            for (int t = 0; t < tiers.Length; t++) tiers[t] = new TierDefinition { Name = "T" + (t + 1), XpQuota = 50f, Upgrades = new UpgradeDefinition[0] };
+            tiers[0].Upgrades = new[]
+            {
+                Single("yield", SkillBonusKind.YieldPercent, SkillContext.Mine, 25),
+                Single("rubbleWeight", SkillBonusKind.WeightPercent, SkillContext.Rubble, 25)
+            };
+            tiers[1].Upgrades = new[]
+            {
+                new UpgradeDefinition
+                {
+                    Id = "specialist",
+                    MaxChoices = 1,
+                    Requires = new[] { "yield" },
+                    Choices = new[]
+                    {
+                        new UpgradeChoice { Id = "rubble", Bonuses = new[] { new SkillBonus { Kind = SkillBonusKind.YieldPercent, Context = SkillContext.Mine, Value = 50 } } },
+                        new UpgradeChoice { Id = "ore", Bonuses = new[] { new SkillBonus { Kind = SkillBonusKind.YieldPercent, Context = SkillContext.Ore, Value = 50 } } }
+                    }
+                },
+                Single("autoPickup", SkillBonusKind.Interaction, SkillInteractions.AutoPickup, 0)
+            };
+            SkillDefinition skill = new SkillDefinition
+            {
+                Id = "mining",
+                Name = "Mining",
+                Unlocks = new[] { new SkillUnlock { Context = SkillContext.Mine, Tool = Items.Pickaxe } },
+                XpContexts = new[] { SkillContext.Mine },
+                PointsPerTier = 8,
+                Tiers = tiers
+            }.Seal();
+
+            SkillCatalog catalog = CatalogOf(skill);
+            var state = new SkillState();
+            string granite = SkillContext.OfBlockHit(Blocks.Stone);
+            string ironOre = SkillContext.Of(SkillContext.Ore, Ores.NameOf(OreKind.Iron));
+            Assert.AreEqual("mine:Granite", granite);
+
+            Assert.IsFalse(SkillRules.Practise(catalog, state, SkillContext.OfBlockHit(Blocks.Dirt), 1f, Items.Shovel), "digging is not mining");
+            Assert.IsTrue(SkillRules.Practise(catalog, state, granite, 60f, Items.Pickaxe));
+            state.TryGet("mining", out SkillProgress progress);
+            SkillRules.Practise(catalog, state, granite, 60f, Items.Pickaxe);
+
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "rubbleWeight"));
+            Assert.AreNotEqual(SkillRefusal.None, SkillRules.CanBuy(skill, progress, "specialist", 1), "the specialists need the yield");
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "yield"));
+            Assert.AreEqual(SkillRefusal.None, SkillRules.Buy(skill, progress, "specialist", 1));
+
+            Assert.AreEqual(25, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldPercent, granite), 1e-9, "the ore specialist leaves the rubble alone");
+            Assert.AreEqual(50, SkillBonuses.Total(catalog, state, SkillBonusKind.YieldPercent, ironOre), 1e-9);
+            Assert.AreEqual(25, SkillBonuses.Total(catalog, state, SkillBonusKind.WeightPercent, SkillContext.Rubble), 1e-9);
+            Assert.AreEqual(0, SkillBonuses.Total(catalog, state, SkillBonusKind.WeightPercent, SkillContext.Wood), 1e-9);
+            Assert.AreEqual(4, SkillBonuses.Yield(3, 25, 0, 0.0), "3.75 pieces: a fourth with that chance");
+            Assert.AreEqual(3, SkillBonuses.Yield(3, 25, 0, 0.9));
+        }
+
+        [Test]
         public void Points_ComeAQuarterAtATime_AndTiersOpenByQuota()
         {
             SkillDefinition skill = Felling();

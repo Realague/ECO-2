@@ -54,6 +54,13 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <!-- ProspectHud shows it with a pickaxe in hand and Mining's Prospection, at the bottom right in
+             place of the key hints: the ores of the chunk the player stands in. -->
+        <ui:VisualElement name="prospect-panel" class="prospect-panel hidden" picking-mode="Ignore">
+            <ui:Label name="prospect-title" class="prospect-title strong" picking-mode="Ignore" />
+            <ui:VisualElement name="prospect-rows" class="prospect-rows" picking-mode="Ignore" />
+            <ui:Label name="prospect-empty" class="prospect-empty hidden" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:Label name="held-name" class="hotbar-held strong" picking-mode="Ignore" />
         <ui:VisualElement name="hotbar" class="hotbar">
             <ui:VisualElement name="stomach" class="stomach" picking-mode="Ignore">

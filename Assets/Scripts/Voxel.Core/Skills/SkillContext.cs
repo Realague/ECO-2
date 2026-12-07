@@ -57,6 +57,12 @@ namespace Voxel.Core
         // What weighs: crops (produce:<species>).
         public const string Produce = "produce";
 
+        // Mining: what counts against the blocks' limit as rubble (rocks, ice and ores), and the ore a
+        // rock broken with a pickaxe yields (ore:<ore name>). The rubble a broken block leaves goes by
+        // the hit's own context (mine:<block>).
+        public const string Rubble = "rubble";
+        public const string Ore = "ore";
+
         public static string Of(string a, string b) => a + Separator + b;
 
         public static string Of(string a, string b, string c) => a + Separator + b + Separator + c;

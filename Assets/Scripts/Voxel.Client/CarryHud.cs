@@ -25,7 +25,7 @@ namespace Voxel.Client
         private Label weightText;
         private VisualElement blocksFill;
         private VisualElement weightFill;
-        private int shownBlocks = -1;
+        private float shownBlocks = -1f;
         private float shownWeight = -1f;
         private bool shownCreative;
 
@@ -51,15 +51,16 @@ namespace Voxel.Client
         }
 
         // Another language: written again at the next frame.
-        private void OnLanguageChanged() => shownBlocks = -1;
+        private void OnLanguageChanged() => shownBlocks = -1f;
 
         private void Update()
         {
             Inventory inventory = inventorySync.Inventory;
-            int blocks = CarryLimits.BlockCount(inventory);
-            float weight = CarryLimits.Weight(inventory, inventorySync.LocalCarriedWeights);
+            ItemWeights weights = inventorySync.LocalCarriedWeights;
             bool creative = inventorySync.Creative;
-            if (blocks == shownBlocks && Mathf.Approximately(weight, shownWeight) && creative == shownCreative) return;
+            float blocks = creative ? CarryLimits.BlockCount(inventory) : CarryLimits.BlockLoad(inventory, weights);
+            float weight = CarryLimits.Weight(inventory, weights);
+            if (Mathf.Approximately(blocks, shownBlocks) && Mathf.Approximately(weight, shownWeight) && creative == shownCreative) return;
 
             shownBlocks = blocks;
             shownWeight = weight;
@@ -67,14 +68,18 @@ namespace Voxel.Client
             Show(blocks, weight, blocksText, blocksFill, weightText, weightFill, creative);
         }
 
+        // How much of the blocks' limit is taken, as shown: whole, or with one decimal when rubble counts
+        // for less than a block (Mining's rubble weight).
+        internal static string BlockLoadText(float load) => Loc.Number(Mathf.Round(load * 10f) / 10f, "0.#");
+
         // In creative mode there is no limit: "∞" in its place, the gauges empty.
-        internal static void Show(int blocks, float weight, Label blocksText, VisualElement blocksFill, Label weightText, VisualElement weightFill, bool creative = false)
+        internal static void Show(float blocks, float weight, Label blocksText, VisualElement blocksFill, Label weightText, VisualElement weightFill, bool creative = false)
         {
-            blocksText.text = creative ? Loc.T("Blocks {0} / {1}", blocks, "∞") : Loc.T("Blocks {0} / {1}", blocks, CarryLimits.MaxBlocks);
+            blocksText.text = creative ? Loc.T("Blocks {0} / {1}", BlockLoadText(blocks), "∞") : Loc.T("Blocks {0} / {1}", BlockLoadText(blocks), CarryLimits.MaxBlocks);
             weightText.text = creative
                 ? Loc.T("Weight {0} kg / ∞", Loc.Number(weight, "0.0"))
                 : Loc.T("Weight {0} / {1} kg", Loc.Number(weight, "0.0"), CarryLimits.MaxWeight.ToString("0"));
-            ShowGauge(blocksFill, creative ? 0f : (float)blocks / CarryLimits.MaxBlocks);
+            ShowGauge(blocksFill, creative ? 0f : blocks / CarryLimits.MaxBlocks);
             ShowGauge(weightFill, creative ? 0f : weight / CarryLimits.MaxWeight);
         }
 

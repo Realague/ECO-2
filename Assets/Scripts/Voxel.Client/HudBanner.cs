@@ -48,6 +48,7 @@ namespace Voxel.Client
 
         private VisualElement screen;
         private BuildingHud buildingHud;
+        private ProspectHud prospectHud;
 
         // The players online, while P is held.
         private PlayerListView playerList;
@@ -81,6 +82,7 @@ namespace Voxel.Client
             }
 
             buildingHud = FindAnyObjectByType<BuildingHud>();
+            prospectHud = FindAnyObjectByType<ProspectHud>();
             VisualElement root = document.rootVisualElement;
             screen = root.Q("screen");
             hints = root.Q("hints");
@@ -162,8 +164,9 @@ namespace Voxel.Client
             // The inventory and the storage window take the whole screen: the hour, the place and the
             // key hints make room for them.
             bool windowOpen = inventoryScreen.IsOpen || StorageScreen.IsOpen;
-            // With the hammer in hand, its panel takes the hints' corner (BuildingHud).
-            bool building = buildingHud != null && buildingHud.HammerInHand;
+            // With the hammer in hand, its panel takes the hints' corner (BuildingHud); so does Prospection
+            // with a pickaxe (ProspectHud).
+            bool building = (buildingHud != null && buildingHud.HammerInHand) || (prospectHud != null && prospectHud.Shown);
             hints.style.display = windowOpen || building || !HudSettings.ShowKeyHints ? DisplayStyle.None : DisplayStyle.Flex;
             banner.style.display = windowOpen ? DisplayStyle.None : DisplayStyle.Flex;
             // Not over the inventory's or a storage's tab bar.

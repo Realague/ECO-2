@@ -97,6 +97,33 @@ namespace Voxel.Core.Tests
         }
 
         [Test]
+        public void ARubbleFactor_LetsMoreStoneAndOreBeCarried_ButNotOtherBlocks()
+        {
+            ItemWeights halves = Weights.WithFactors(1f, 1f, 1f, 0.5f);
+            Assert.AreEqual(0.5f, halves.WithFactors(1f, 1f, 1f).RubbleFactor, 1e-6f, "the three-factor form keeps it");
+
+            var inventory = new Inventory();
+            Assert.AreEqual(80, CarryLimits.Room(inventory, Blocks.Stone, halves), "80 halves fill 40 blocks");
+            Assert.AreEqual(80, CarryLimits.Room(inventory, Items.Ore(OreKind.Iron), halves), "ores are rubble too");
+            Assert.AreEqual(80, CarryLimits.Room(inventory, Blocks.Ice, halves), "and ice, which a pickaxe breaks");
+            Assert.AreEqual(40, CarryLimits.Room(inventory, Blocks.Dirt, halves), "a shovel's ground counts whole");
+            Assert.AreEqual(40, CarryLimits.Room(inventory, Blocks.FirstPlanks, halves), "and construction blocks");
+
+            inventory.Add(Blocks.Stone, 60);
+            Assert.AreEqual(30f, CarryLimits.BlockLoad(inventory, halves), 1e-4f);
+            Assert.AreEqual(60, CarryLimits.BlockCount(inventory), "the count is unchanged");
+            Assert.AreEqual(10, CarryLimits.Room(inventory, Blocks.Dirt, halves));
+            Assert.AreEqual(20, CarryLimits.Room(inventory, Items.Ore(OreKind.Coal), halves));
+
+            inventory.Add(Blocks.Dirt, 10);
+            Assert.AreEqual(0, CarryLimits.Room(inventory, Blocks.Stone, halves));
+            Assert.AreEqual(0, CarryLimits.Room(inventory, Blocks.Stone, Weights), "without the skill it is already over");
+
+            ItemWeights fifth = Weights.WithFactors(1f, 1f, 1f, 0.95f);
+            Assert.AreEqual(42, CarryLimits.Room(new Inventory(), Blocks.Stone, fifth), "40 / 0.95");
+        }
+
+        [Test]
         public void Wood_StillGoesOnStockpiles()
         {
             int oak = Items.WoodOf(Items.OakSpecies);

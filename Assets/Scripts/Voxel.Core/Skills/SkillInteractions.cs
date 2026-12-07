@@ -26,5 +26,10 @@ namespace Voxel.Core
         public const string Humidity = "farming.humidity";
         public const string Fertility = "farming.fertility";
         public const string GrowthStage = "farming.growthStage";
+
+        // Mining: the rubble the holder breaks goes straight into their bag, what fits (AutoPickup);
+        // with a pickaxe in hand they see the ores of the chunk they stand in (Prospect).
+        public const string AutoPickup = "mining.autoPickup";
+        public const string Prospect = "mining.prospect";
     }
 }

@@ -16,6 +16,23 @@ namespace Voxel.Core
         // on stockpiles with the blocks (Items.GoesOnStockpile).
         public static bool CountsAsBlock(int item) => (Items.IsBlock(item) && item != Blocks.Torch && item != Blocks.Door) || Items.IsOre(item);
 
+        // Rubble: what a pickaxe breaks (rocks, ice) and the ores they hold. A player's Mining skill
+        // makes each count for less than a block (ItemWeights.RubbleFactor).
+        public static bool IsRubble(int item) =>
+            Items.IsOre(item) || (Items.IsBlock(item) && MiningRules.LeavesRubble((ushort)item));
+
+        // How much of the blocks' limit an inventory takes: each block one, rubble its share.
+        public static float BlockLoad(Inventory inventory, ItemWeights weights)
+        {
+            float load = 0f;
+            foreach (KeyValuePair<int, int> entry in inventory.Entries)
+            {
+                if (CountsAsBlock(entry.Key)) load += entry.Value * (weights != null ? weights.BlockShareOf(entry.Key) : 1f);
+            }
+
+            return load;
+        }
+
         public static int BlockCount(Inventory inventory)
         {
             int count = 0;
@@ -41,7 +58,14 @@ namespace Voxel.Core
         // How many more of an item the inventory can take.
         public static int Room(Inventory inventory, int item, ItemWeights weights)
         {
-            if (CountsAsBlock(item)) return Math.Max(0, MaxBlocks - BlockCount(inventory));
+            if (CountsAsBlock(item))
+            {
+                // A hair of slack, as for weights: 80 halves fill 40 blocks exactly.
+                float share = weights != null ? weights.BlockShareOf(item) : 1f;
+                float freeBlocks = MaxBlocks - BlockLoad(inventory, weights) + 1e-3f;
+                if (freeBlocks <= 0f) return 0;
+                return share <= 0f ? int.MaxValue : (int)Math.Min(int.MaxValue, Math.Floor(freeBlocks / share));
+            }
 
             float each = weights.Of(item);
             if (each <= 0f) return int.MaxValue;
